@@ -1,3 +1,7 @@
+> **Historical planning note.** This was the Day 2 bazaar-street layout and is
+> superseded. The build now follows Shaniwar Wada's real arrangement; see
+> `docs/STATE.md` for the current plan and asset state.
+
 # CHHAYA — Shaniwar Wada layout plan (Day 2 target)
 
 Coordinates are metres, +X east, −Z deeper into the fort. The player spawns at
@@ -56,8 +60,8 @@ chapters without padding.
 2. Close the north side of the courtyard and open the passage into D.
 3. Shells for E, F and the four bastions (floors, walls, doorways only).
 4. Block out the well shaft and the channel stub.
-5. Re-run the capture poses from the two new extremes (street entrance, north
-   court) so the scale can be judged before any detail work.
+5. Walk the two extremes in a normal run (street entrance, north court) so the
+   scale can be judged before any detail work.
 
 Nothing in this list touches the existing courtyard geometry, materials or lights.
 

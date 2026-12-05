@@ -11,21 +11,22 @@ Everything I need is available without it:
 - file editing in `/storage/emulated/0/CHHAYA/game`
 - the Linux shell in the sandbox (python3, git, ffmpeg, PIL)
 - `tools/check_gd.py` — static checks for the parse errors that have bitten us
-- the capture harness, which the *user* starts with one tap and which writes
-  evidence to disk that I can read afterwards
+- `gdtoolkit` (`gdparse`, `gdlint`) — a second, independent parser and linter
+- the user's own runs: they walk the build and say what looks wrong, or share a
+  screenshot; nothing in the game is instrumented to spy on a session
 
 ## The verification loop
 
-1. I write code and run `python3 tools/check_gd.py game`.
-2. When a visual or performance check is needed, I create `game/.capture` and say
-   "ready when you are".
-3. The user presses **Run** once. The game teleports through seven fixed poses,
-   saves seven PNGs and `perf.txt`, then quits by itself.
-4. I read `game/shots/` and delete `.capture` again.
-5. Anything that fails is fixed in code, and we repeat.
+1. I write code and run `python3 tools/check_gd.py game` plus `gdparse`/`gdlint`.
+2. The user presses **Run** when they want to see it. There is no capture harness
+   and no `.capture` switch: the build boots straight into free play.
+3. They report what looks wrong (or share one screenshot). I fix it in code.
+4. Assets that can be inspected offline (textures, sky panoramas, foliage cards)
+   are rendered to PNG here and checked before they ever reach the engine.
 
-Same poses every time, so two builds can be compared honestly. No swipes, no
-timed screenshots, no input into the game.
+The old fixed-pose capture harness was removed on request so the map can be
+walked freely. Static checks cannot prove the scene renders, so geometry changes
+are kept conservative and reviewed by hand before a Run.
 
 ## Static checks
 

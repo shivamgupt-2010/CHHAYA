@@ -9,8 +9,9 @@ assets.
 > Status: vertical slice in progress. The Wada is built to the fort's real plan:
 > the Delhi Darwaja with its round bastions, the processional axis, the
 > forecourt, the inner gate range, the main court, the ruined Diwan-e-Aam and
-> the south palace. Lighting and vegetation are being pushed towards the
-> reference photographs.
+> the south palace, in daylight. Trees are leaf-spray canopies with hanging
+> banyan roots, the paving is cracked and settled, the walls carry moss, and the
+> approach has five-metre cast-iron lamps.
 
 ## Repository layout
 
@@ -21,8 +22,9 @@ game/          the Godot project (open this folder in Godot)
   textures/    generated PBR maps and the equirectangular sky panoramas
   docs/        design and production notes
 tools/         Python generators and the static GDScript checker
-  gen_textures.py   stone, plaster, wood, cloth, iron, clouds
+  gen_textures.py   stone, plaster, wood, iron, bark, clouds
   gen_sky.py        the four sky panoramas (golden / day / overcast / night)
+  gen_leafs.py      alpha-cut leaf sprays and wild grass clumps
   check_gd.py       parse-check every script without opening the editor
 ref/           frames sampled from the reference video (Wada plan study)
 art/           concept and reference images
@@ -41,10 +43,15 @@ screen is a joystick, right half looks.
 
 ```sh
 python3 tools/gen_textures.py game/textures
+python3 tools/gen_leafs.py game/textures
 python3 tools/gen_sky.py game/textures          # all four skies
 SKY_ONLY=day python3 tools/gen_sky.py game/textures
 python3 tools/check_gd.py game
 ```
+
+Foliage cards are preview PNGs as well as game assets: `gen_leafs.py` also writes
+`canopy_preview.png`, a stack of rotated sprays, which is how the density is judged
+without opening the engine.
 
 ## Notes
 

@@ -35,6 +35,7 @@ var m_wood: StandardMaterial3D
 var m_iron: StandardMaterial3D
 var m_prop: StandardMaterial3D
 var m_prop_plaster: StandardMaterial3D
+var m_moss: StandardMaterial3D
 var m_void: StandardMaterial3D
 var m_shaft: StandardMaterial3D
 var m_flame: StandardMaterial3D
@@ -139,6 +140,9 @@ func _materials() -> void:
 	m_iron = _mk(ir, Color(0.34, 0.34, 0.36), 0.55, false, 2.0)
 	m_prop = _mk(sw, Color(0.98, 0.96, 0.92), 1.0, true, 0.34)
 	m_prop_plaster = _mk(pl, Color(1.0, 0.97, 0.90), 1.0, true, 0.46)
+	# damp moss at the foot of the walls: the texture carries the fine growth,
+	# these are the cushions that give it a silhouette against the light
+	m_moss = _mk(pl, Color(0.26, 0.40, 0.17), 1.0, true, 0.9)
 
 	m_void = StandardMaterial3D.new()
 	m_void.albedo_color = Color(0.020, 0.019, 0.021)
@@ -171,12 +175,15 @@ func _materials() -> void:
 	m_awning_b = _mk(TEX.cloth(), Color(0.52, 0.18, 0.14), 0.95, false, 2.2)
 	m_door = _mk(wd, Color(0.78, 0.66, 0.54), 0.92, false, 0.9)
 
+	# lamp glass in daylight: pale, slightly warm, and only a breath of glow,
+	# because an unshaded emissive cube is exactly the "yellow blob" problem
 	m_lamp = StandardMaterial3D.new()
-	m_lamp.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m_lamp.albedo_color = Color(0.92, 0.80, 0.56)
+	m_lamp.albedo_color = Color(0.74, 0.70, 0.60)
+	m_lamp.roughness = 0.16
+	m_lamp.metallic = 0.0
 	m_lamp.emission_enabled = true
-	m_lamp.emission = Color(1.0, 0.62, 0.26)
-	m_lamp.emission_energy_multiplier = 0.55
+	m_lamp.emission = Color(1.0, 0.78, 0.48)
+	m_lamp.emission_energy_multiplier = 0.12
 
 	m_soil = _mk(pl, Color(0.26, 0.20, 0.13), 0.98, true, 0.9)
 	m_grass = StandardMaterial3D.new()
@@ -894,20 +901,64 @@ func _wall_torch(pos: Vector3, rot: Vector3, light: bool = true) -> void:
 		torch_lights.append(lt)
 
 
+func _lamp(pos: Vector3) -> void:
+	# A cast-iron street lamp of the kind that actually stands on the approach:
+	# stepped base, fluted column, glazed lantern in a four-post frame, pyramid
+	# cap. Nearly five metres to the finial, so it reads as street furniture and
+	# not as a garden light.
+	var p := pos
+	_cyl(p + Vector3(0.0, 0.10, 0.0), 0.42, 0.20, m_iron, true, 12)
+	_cyl(p + Vector3(0.0, 0.34, 0.0), 0.32, 0.28, m_iron, false, 12)
+	_cyl(p + Vector3(0.0, 0.60, 0.0), 0.21, 0.26, m_iron, false, 12)
+	_cyl(p + Vector3(0.0, 0.79, 0.0), 0.25, 0.12, m_iron, false, 12)
+	# fluted shaft: a slim column with three collars, so the silhouette has
+	# something to catch the light all the way up
+	_cyl(p + Vector3(0.0, 2.32, 0.0), 0.085, 2.94, m_iron, false, 12)
+	for i in range(3):
+		_cyl(p + Vector3(0.0, 1.18 + float(i) * 0.94, 0.0), 0.115, 0.09, m_iron, false, 12)
+	_cyl(p + Vector3(0.0, 3.84, 0.0), 0.17, 0.14, m_iron, false, 12)
+	# scroll brackets under the lantern
+	for sx in [-1.0, 1.0]:
+		_box(p + Vector3(float(sx) * 0.16, 3.96, 0.0), Vector3(0.32, 0.05, 0.05), m_iron, false)
+		_box(p + Vector3(float(sx) * 0.31, 4.06, 0.0), Vector3(0.05, 0.22, 0.05), m_iron, false)
+	# lantern: four glass panes in a cast frame
+	_cyl(p + Vector3(0.0, 4.04, 0.0), 0.35, 0.08, m_iron, false, 4)
+	for cx in [-1.0, 1.0]:
+		for cz in [-1.0, 1.0]:
+			_box(p + Vector3(float(cx) * 0.225, 4.32, float(cz) * 0.225),
+				Vector3(0.055, 0.56, 0.055), m_iron, false)
+	for cx2 in [-1.0, 1.0]:
+		_box(p + Vector3(float(cx2) * 0.215, 4.32, 0.0), Vector3(0.018, 0.50, 0.42),
+			m_lamp, false)
+	for cz2 in [-1.0, 1.0]:
+		_box(p + Vector3(0.0, 4.32, float(cz2) * 0.215), Vector3(0.42, 0.50, 0.018),
+			m_lamp, false)
+	_cyl(p + Vector3(0.0, 4.60, 0.0), 0.37, 0.06, m_iron, false, 4)
+	# cap: a squat pyramid, then the ball finial
+	var cap := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.03
+	cm.bottom_radius = 0.36
+	cm.height = 0.34
+	cm.radial_segments = 4
+	cap.mesh = cm
+	cap.material_override = m_iron
+	cap.position = p + Vector3(0.0, 4.80, 0.0)
+	cap.rotation.y = PI * 0.25
+	add_child(cap)
+	_sph(p + Vector3(0.0, 5.04, 0.0), 0.075, 1.0, m_iron)
+
+
 func _street_furniture() -> void:
 	# The approach in every photograph of the Wada is a normal working street:
 	# cast-iron lamps along the kerb, benches on the verge, a low plinth wall.
 	# Not a bazaar canyon — just the furniture that is actually there.
+	# the causeway surface is at 0.27, so the lamp feet stand on it, not in it
 	for i in range(3):
 		for sx in [-1.0, 1.0]:
-			var px: float = float(sx) * 6.25
-			var pz: float = 7.0 + float(i) * 9.5
-			_cyl(Vector3(px, 0.42, pz), 0.16, 0.30, m_iron, true, 10)
-			_cyl(Vector3(px, 2.05, pz), 0.075, 3.25, m_iron, true, 8)
-			_box(Vector3(px, 3.68, pz), Vector3(0.34, 0.10, 0.34), m_iron, false)
-			_box(Vector3(px, 3.90, pz), Vector3(0.26, 0.46, 0.26), m_lamp, false)
-			_box(Vector3(px, 4.18, pz), Vector3(0.40, 0.10, 0.40), m_iron, false)
-			_sph(Vector3(px, 3.66, pz), 0.10, 0.8, m_iron)
+			_lamp(Vector3(float(sx) * 5.80, 0.27, 7.0 + float(i) * 9.5))
+	for sx2 in [-1.0, 1.0]:
+		_lamp(Vector3(float(sx2) * 5.80, 0.27, 3.0))
 	# benches on the plain either side of the causeway
 	for sx2 in [-1.0, 1.0]:
 		var bx: float = float(sx2) * 11.0
@@ -927,6 +978,8 @@ func _street_furniture() -> void:
 
 func _props() -> void:
 	_street_furniture()
+	_floor_wear()
+	_wall_moss()
 
 	# drums by the gate, a cart, pots: the fort is inhabited, not a diagram
 	for i in range(3):
@@ -963,10 +1016,63 @@ func _props() -> void:
 	_box(Vector3(14.0, 0.9, -26.0), Vector3(0.8, 1.8, 0.8), m_wall, true, Vector3(0, 18, 9))
 
 
+func _floor_wear() -> void:
+	# Two centuries of settlement. Thin slabs ride a centimetre proud or sink a
+	# centimetre low, a degree or two off level; the edges catch the sun and the
+	# court floor stops reading as one flat plane. No collision: they are too
+	# shallow to trip on.
+	_rng.seed = 5150
+	for i in range(78):
+		var px: float = _rng.randf_range(-66.0, 66.0)
+		var pz: float = _rng.randf_range(-108.0, -9.0)
+		var sy: float = _rng.randf_range(0.030, 0.055)
+		var sxz: float = _rng.randf_range(0.50, 1.15)
+		var y: float = 0.010 + _rng.randf_range(0.0, 0.022)
+		_box(Vector3(px, y, pz), Vector3(sxz, sy, sxz * _rng.randf_range(0.65, 1.35)),
+			m_floor, false, Vector3(_rng.randf_range(-1.6, 1.6), _rng.randf_range(0.0, 180.0),
+				_rng.randf_range(-1.6, 1.6)))
+	# a handful of larger flags that have lifted at one corner
+	for i in range(14):
+		var lx: float = _rng.randf_range(-40.0, 40.0)
+		var lz: float = _rng.randf_range(-96.0, -14.0)
+		var ls: float = _rng.randf_range(1.25, 2.10)
+		_box(Vector3(lx, 0.018, lz), Vector3(ls, 0.045, ls * _rng.randf_range(0.75, 1.25)),
+			m_floor, false, Vector3(_rng.randf_range(-0.9, 0.9), _rng.randf_range(0.0, 180.0),
+				_rng.randf_range(-0.9, 0.9)))
+	# fallen masonry, half sunk into the ground along the wall feet
+	for i in range(30):
+		var side: float = -1.0 if i % 2 == 0 else 1.0
+		var rx2: float = side * _rng.randf_range(64.0, 73.5)
+		var rz2: float = _rng.randf_range(-112.0, -8.0)
+		var s2: float = _rng.randf_range(0.22, 0.60)
+		_box(Vector3(rx2, s2 * 0.30, rz2), Vector3(s2, s2 * 0.62, s2 * 0.82),
+			m_prop, false, Vector3(_rng.randf_range(-14.0, 14.0), _rng.randf_range(0.0, 180.0),
+				_rng.randf_range(-14.0, 14.0)))
+
+
+func _wall_moss() -> void:
+	# Moss grows where water sits: along the foot of the curtain walls and the
+	# south face, in low cushions of different sizes. 60 clumps, one draw after
+	# batching.
+	_rng.seed = 8823
+	for i in range(46):
+		var side: float = -1.0 if _rng.randf() < 0.5 else 1.0
+		var r: float = _rng.randf_range(0.22, 0.46)
+		var mx: float = side * (77.30 - r * 0.55)
+		var mz: float = _rng.randf_range(-116.0, -5.0)
+		_sph(Vector3(mx, 0.06 + r * 0.10, mz), r, 0.30, m_moss)
+	for i in range(22):
+		var sx: float = -1.0 if _rng.randf() < 0.5 else 1.0
+		var r2: float = _rng.randf_range(0.20, 0.42)
+		var mxx: float = sx * _rng.randf_range(33.0, 74.0)
+		_sph(Vector3(mxx, 0.05 + r2 * 0.10, -119.30 + r2 * 0.55), r2, 0.28, m_moss)
+
+
 # ------------------------------------------------------------------ trees
 
 var _bark: StandardMaterial3D
 var _leaf_mat: ShaderMaterial
+var _leaf_sprig := false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -974,14 +1080,20 @@ func _tree_materials() -> void:
 	# Built before the first branch, not lazily: a null material renders as
 	# default white, which is exactly how the court tree lost its bark.
 	if _bark == null:
-		_bark = _mk(TEX.wood(), Color(0.62, 0.56, 0.50), 0.97, true, 2.4)
+		_bark = _mk(TEX.bark(), Color(0.90, 0.87, 0.80), 0.97, true, 2.2)
 		_bark.uv1_triplanar = true
 	if _leaf_mat == null:
 		_leaf_mat = ShaderMaterial.new()
 		_leaf_mat.shader = load("res://shaders/leaf.gdshader") as Shader
-		_leaf_mat.set_shader_parameter("albedo_tex", TEX.leaf())
+		_leaf_sprig = ResourceLoader.exists("res://textures/leaf_sprig.png")
+		if _leaf_sprig:
+			_leaf_mat.set_shader_parameter("albedo_tex", TEX.sprig())
+			_leaf_mat.set_shader_parameter("scissor", 0.32)
+		else:
+			# the single-leaf fallback needs many more, smaller cards to read
+			_leaf_mat.set_shader_parameter("albedo_tex", TEX.leaf())
+			_leaf_mat.set_shader_parameter("scissor", 0.42)
 		_leaf_mat.set_shader_parameter("sway", 1.0)
-		_leaf_mat.set_shader_parameter("scissor", 0.42)
 
 
 func _branch(a: Vector3, b: Vector3, r0: float, r1: float, seg: int = 7) -> void:
@@ -1009,82 +1121,81 @@ func _branch(a: Vector3, b: Vector3, r0: float, r1: float, seg: int = 7) -> void
 
 func _leaf_canopy(centre: Vector3, rx: float, ry: float, rz: float, k: float,
 		pendant: bool = false) -> void:
-	# A crown is a shell, not a cloud of blobs: leaves are spread evenly over an
-	# ellipsoid surface with a thin inner layer, then jittered. That is what
-	# gives a real canopy its silhouette and its see-through edges, instead of
-	# five green balloons on a stick.
-	var total: int = int(2250.0 * clampf(k, 0.65, 1.60))
+	# Each card carries a whole spray of leaves (tools/gen_leafs.py), not a
+	# single leaf. The crown is still sampled as an even shell, but every
+	# triangle now contributes twenty leaves, so the silhouette is fine and the
+	# gaps between cards are small. Same triangle budget, far more foliage.
+	var total: int = int((1400.0 if _leaf_sprig else 2250.0) * clampf(k, 0.70, 1.55))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 	for i in range(total):
 		var u: float = _rng.randf() * TAU
 		var v: float = acos(clampf(_rng.randf_range(-1.0, 1.0), -1.0, 1.0))
-		var shell: bool = _rng.randf() < 0.74
-		var rr: float = 1.0 if shell else pow(_rng.randf(), 0.45) * 0.92
-		# slightly flattened top and a flatter underside, like a banyan
+		var shell: bool = _rng.randf() < 0.82
+		var rr: float = 1.0 if shell else pow(_rng.randf(), 0.40) * 0.90
 		var dy: float = cos(v)
 		if dy < 0.0:
-			dy *= 0.86
+			dy *= 0.84
 		var off := Vector3(sin(v) * cos(u) * rx * rr, dy * ry * rr, sin(v) * sin(u) * rz * rr)
-		# thin the very bottom of the crown
-		if off.y < -ry * 0.62 and _rng.randf() < 0.55:
+		if off.y < -ry * 0.66 and _rng.randf() < 0.45:
 			continue
-		var jitter: float = 0.24 * k
+		var jitter: float = 0.26 * k
 		var pp: Vector3 = centre + off + Vector3(_rng.randfn(0.0, jitter),
 			_rng.randfn(0.0, jitter * 0.8), _rng.randfn(0.0, jitter))
 
 		var hk: float = clampf((off.y / maxf(ry, 0.05) * 0.5 + 0.5)
-			+ _rng.randf_range(-0.18, 0.18), 0.0, 1.0)
-		var col := Color(0.082, 0.120, 0.048).lerp(Color(0.238, 0.318, 0.108), hk)
-		if _rng.randf() < 0.05:
-			col = Color(0.300, 0.268, 0.108)
-		var m: float = _rng.randf_range(0.82, 1.16)
-		col = Color(minf(col.r * m, 1.0), minf(col.g * m, 1.0), minf(col.b * m, 1.0))
+			+ _rng.randf_range(-0.16, 0.16), 0.0, 1.0)
+		# the texture already carries the green; this only lifts the sunlit top
+		var warm: float = 0.88 + 0.22 * hk
+		var col := Color(warm * _rng.randf_range(0.97, 1.03),
+			warm * _rng.randf_range(0.99, 1.06), warm * _rng.randf_range(0.93, 1.00))
+		if _rng.randf() < 0.045:
+			col = col.lerp(Color(1.22, 0.94, 0.52), _rng.randf_range(0.30, 0.70))
 
-		var sz: float = _rng.randf_range(0.36, 0.52) * (0.88 + 0.16 * k)
+		var sz: float = _rng.randf_range(0.58, 0.86) * (0.90 + 0.12 * k)
+		if not _leaf_sprig:
+			sz = _rng.randf_range(0.36, 0.52) * (0.88 + 0.16 * k)
 		var outward: Vector3 = off.normalized() if off.length() > 0.001 else Vector3.UP
-		var nrm: Vector3 = (outward * _rng.randf_range(0.45, 1.0)
-			+ Vector3(_rng.randfn(0.0, 0.50), _rng.randfn(0.0, 0.38), _rng.randfn(0.0, 0.50))).normalized()
+		var nrm: Vector3 = (outward * _rng.randf_range(0.35, 0.95)
+			+ Vector3(_rng.randfn(0.0, 0.55), _rng.randfn(0.0, 0.42), _rng.randfn(0.0, 0.55))).normalized()
 		var tang: Vector3 = nrm.cross(Vector3(0.0, 1.0, 0.0))
 		if tang.length() < 0.15:
 			tang = nrm.cross(Vector3(1.0, 0.0, 0.0))
 		tang = tang.normalized()
 		var bit: Vector3 = nrm.cross(tang).normalized()
+		var roll: float = _rng.randf() * TAU
+		var t2: Vector3 = (tang * cos(roll) + bit * sin(roll)).normalized()
+		var b2: Vector3 = nrm.cross(t2).normalized()
 		var hw: float = sz * 0.5
-		var hh: float = sz * 0.34
-		var p0: Vector3 = pp - tang * hw - bit * hh
-		var p1: Vector3 = pp + tang * hw - bit * hh
-		var p2: Vector3 = pp + tang * hw + bit * hh
-		var p3: Vector3 = pp - tang * hw + bit * hh
-		_tri(st, p0, p1, p2, nrm, col)
-		_tri(st, p0, p2, p3, nrm, col)
+		var p0: Vector3 = pp - t2 * hw - b2 * hw
+		var p1: Vector3 = pp + t2 * hw - b2 * hw
+		var p2: Vector3 = pp + t2 * hw + b2 * hw
+		var p3: Vector3 = pp - t2 * hw + b2 * hw
+		_quad_uv(st, p0, p1, p2, p3, nrm, col)
 
 	if pendant:
-		# banyan: a few sprays hanging under the crown
-		for i in range(9):
-			var a2: float = TAU * float(i) / 9.0 + 0.7
-			var pc: Vector3 = centre + Vector3(cos(a2) * rx * 0.74, -ry * _rng.randf_range(0.30, 0.78),
-				sin(a2) * rz * 0.74)
-			for j in range(22):
-				var q: Vector3 = pc + Vector3(_rng.randfn(0.0, 0.36), _rng.randfn(0.0, 0.34),
-					_rng.randfn(0.0, 0.36))
-				var col2 := Color(0.090, 0.124, 0.054).lerp(Color(0.205, 0.268, 0.100), _rng.randf())
+		# banyan: sprays hanging below the crown rim
+		for i in range(12):
+			var a2: float = TAU * float(i) / 12.0 + 0.7
+			var pc: Vector3 = centre + Vector3(cos(a2) * rx * 0.78, -ry * _rng.randf_range(0.34, 0.86),
+				sin(a2) * rz * 0.78)
+			for j in range(5):
+				var q: Vector3 = pc + Vector3(_rng.randfn(0.0, 0.42), _rng.randfn(0.0, 0.40),
+					_rng.randfn(0.0, 0.42))
 				var n2 := Vector3(_rng.randfn(0.0, 0.7), _rng.randfn(0.0, 0.5), _rng.randfn(0.0, 0.7)).normalized()
-				var t2: Vector3 = n2.cross(Vector3(0.0, 1.0, 0.0))
-				if t2.length() < 0.15:
-					t2 = n2.cross(Vector3(1.0, 0.0, 0.0))
-				t2 = t2.normalized()
-				var b2: Vector3 = n2.cross(t2).normalized()
-				var s2: float = _rng.randf_range(0.24, 0.40)
-				var h2: float = s2 * 0.5
-				var v2: float = s2 * 0.34
-				var q0: Vector3 = q - t2 * h2 - b2 * v2
-				var q1: Vector3 = q + t2 * h2 - b2 * v2
-				var q2: Vector3 = q + t2 * h2 + b2 * v2
-				var q3: Vector3 = q - t2 * h2 + b2 * v2
-				_tri(st, q0, q1, q2, n2, col2)
-				_tri(st, q0, q2, q3, n2, col2)
+				var t3: Vector3 = n2.cross(Vector3(0.0, 1.0, 0.0))
+				if t3.length() < 0.15:
+					t3 = n2.cross(Vector3(1.0, 0.0, 0.0))
+				t3 = t3.normalized()
+				var b3: Vector3 = n2.cross(t3).normalized()
+				var s2: float = _rng.randf_range(0.62, 0.92) * (0.85 + 0.15 * k)
+				var h3: float = s2 * 0.5
+				var q0: Vector3 = q - t3 * h3 - b3 * h3
+				var q1: Vector3 = q + t3 * h3 - b3 * h3
+				var q2: Vector3 = q + t3 * h3 + b3 * h3
+				var q3v: Vector3 = q - t3 * h3 + b3 * h3
+				_quad_uv(st, q0, q1, q2, q3v, n2, Color(0.84, 0.92, 0.84))
 
 	var mesh: ArrayMesh = st.commit()
 	if mesh == null:
@@ -1095,19 +1206,33 @@ func _leaf_canopy(centre: Vector3, rx: float, ry: float, rz: float, k: float,
 	add_child(mi)
 
 
-func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, n: Vector3, col: Color) -> void:
+func _quad_uv(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3,
+		n: Vector3, col: Color) -> void:
+	# a two-triangle card with the texture mapped once across it, corners in order
 	st.set_color(col)
 	st.set_normal(n)
 	st.set_uv(Vector2(0.0, 1.0))
-	st.add_vertex(a)
+	st.add_vertex(p0)
 	st.set_color(col)
 	st.set_normal(n)
 	st.set_uv(Vector2(1.0, 1.0))
-	st.add_vertex(b)
+	st.add_vertex(p1)
 	st.set_color(col)
 	st.set_normal(n)
 	st.set_uv(Vector2(1.0, 0.0))
-	st.add_vertex(c)
+	st.add_vertex(p2)
+	st.set_color(col)
+	st.set_normal(n)
+	st.set_uv(Vector2(0.0, 1.0))
+	st.add_vertex(p0)
+	st.set_color(col)
+	st.set_normal(n)
+	st.set_uv(Vector2(1.0, 0.0))
+	st.add_vertex(p2)
+	st.set_color(col)
+	st.set_normal(n)
+	st.set_uv(Vector2(0.0, 0.0))
+	st.add_vertex(p3)
 
 
 func _leaf_particles(pos: Vector3, radius: float, crown_y: float, count: int) -> void:
@@ -1115,8 +1240,8 @@ func _leaf_particles(pos: Vector3, radius: float, crown_y: float, count: int) ->
 	# wind: the court is never completely still.
 	var p := GPUParticles3D.new()
 	p.amount = count
-	p.lifetime = 16.0
-	p.preprocess = 10.0
+	p.lifetime = 19.0
+	p.preprocess = 12.0
 	p.position = pos + Vector3(0, crown_y, 0)
 	p.visibility_aabb = AABB(Vector3(-radius * 2.5, -crown_y - 1.0, -radius * 2.5),
 		Vector3(radius * 5.0, crown_y + 2.5, radius * 5.0))
@@ -1133,6 +1258,23 @@ func _leaf_particles(pos: Vector3, radius: float, crown_y: float, count: int) ->
 	pm.scale_min = 0.5
 	pm.scale_max = 1.0
 	pm.color = Color(0.46, 0.47, 0.24, 0.96)
+	# a leaf does not fall in a straight line: it stalls, slips sideways and
+	# catches every eddy. Cheap curl noise gives each one its own path.
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.55
+	pm.turbulence_noise_scale = 3.2
+	pm.turbulence_noise_speed = Vector3(0.06, 0.02, 0.05)
+	pm.turbulence_influence_min = 0.04
+	pm.turbulence_influence_max = 0.14
+	pm.damping_min = 0.02
+	pm.damping_max = 0.10
+	# green leaves fade to straw as they dry on the way down
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.42, 0.47, 0.20, 1.0))
+	grad.set_color(1, Color(0.62, 0.48, 0.20, 1.0))
+	var gt := GradientTexture1D.new()
+	gt.gradient = grad
+	pm.color_ramp = gt
 	p.process_material = pm
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.105, 0.075)
@@ -1157,6 +1299,20 @@ func _tree(pos: Vector3, scale_k: float, kind: int = 0) -> void:
 	var base: Vector3 = pos
 	var lean := Vector3(_rng.randf_range(-0.28, 0.28), 0.0, _rng.randf_range(-0.28, 0.28)) * scale_k
 
+	var rx: float = (4.7 if kind == 0 else 2.6) * scale_k
+	var ry: float = (2.95 if kind == 0 else 2.05) * scale_k
+	var rz: float = rx * 0.94
+	var crown: Vector3 = pos + Vector3(lean.x, h * (0.86 if kind == 0 else 1.00), lean.z)
+
+	# buttress roots: a real banyan sits in a flare of root, not on a pole
+	var n_but: int = 5 if kind == 0 else 3
+	for i in range(n_but):
+		var ba: float = TAU * float(i) / float(n_but) + _rng.randf_range(-0.40, 0.40)
+		_branch(base + Vector3(cos(ba) * trunk_r * 0.75, 0.06, sin(ba) * trunk_r * 0.75),
+			base + Vector3(cos(ba) * trunk_r * (2.05 if kind == 0 else 1.55), 0.58 * scale_k,
+				sin(ba) * trunk_r * (2.05 if kind == 0 else 1.55)),
+			trunk_r * 0.52, trunk_r * 0.11, 6)
+
 	# root flare, then the bole, slightly leaning
 	_branch(base, base + Vector3(0, 0.60, 0) * scale_k, trunk_r * 1.45, trunk_r * 1.08, 9)
 	_branch(base + Vector3(0, 0.50, 0) * scale_k, base + Vector3(0, h * 0.54, 0) + lean,
@@ -1176,10 +1332,32 @@ func _tree(pos: Vector3, scale_k: float, kind: int = 0) -> void:
 			_rng.randf_range(0.25, 0.85) * scale_k, sin(a2) * reach * 0.42)
 		_branch(tip, tip2, trunk_r * 0.19, trunk_r * 0.055, 5)
 
-	var rx: float = (4.7 if kind == 0 else 2.6) * scale_k
-	var ry: float = (2.95 if kind == 0 else 2.05) * scale_k
-	var crown: Vector3 = pos + Vector3(lean.x, h * (0.86 if kind == 0 else 1.00), lean.z)
-	_leaf_canopy(crown, rx, ry, rx * 0.94, scale_k, kind == 0)
+	# limbs that reach into the crown: bare wood seen through leaves is what
+	# stops a canopy reading as a green ball floating on a stick
+	for bi in range(3 if kind == 0 else 2):
+		var ia: float = TAU * float(bi) / 3.0 + _rng.randf_range(-0.6, 0.6)
+		var iend: Vector3 = crown + Vector3(cos(ia) * rx * _rng.randf_range(0.30, 0.68),
+			_rng.randf_range(-0.30, 0.40) * ry, sin(ia) * rz * _rng.randf_range(0.30, 0.68))
+		_branch(fork, iend, trunk_r * 0.30, trunk_r * 0.055, 5)
+
+	# aerial roots: the banyan's signature. Thin, tapered, hanging free below
+	# the crown, never touching the ground, so they read as roots and not as
+	# scaffolding.
+	if kind == 0:
+		for i in range(18):
+			var ra: float = _rng.randf() * TAU
+			var rr2: float = rx * _rng.randf_range(0.35, 0.92)
+			var start: Vector3 = crown + Vector3(cos(ra) * rr2, -ry * _rng.randf_range(0.05, 0.55),
+				sin(ra) * rr2 * 0.9)
+			var hang: float = _rng.randf_range(0.7, 2.3) * scale_k
+			var drift := Vector3(_rng.randf_range(-0.18, 0.18), 0.0, _rng.randf_range(-0.18, 0.18))
+			var midp: Vector3 = start + Vector3(0, -hang * 0.62, 0) + drift
+			var endp: Vector3 = midp + Vector3(drift.x * 0.6, -hang * 0.38, drift.z * 0.6) \
+				+ Vector3(_rng.randf_range(-0.10, 0.10), 0.0, _rng.randf_range(-0.10, 0.10))
+			_branch(start, midp, 0.042 * scale_k, 0.022 * scale_k, 5)
+			_branch(midp, endp, 0.022 * scale_k, 0.006 * scale_k, 4)
+
+	_leaf_canopy(crown, rx, ry, rz, scale_k, kind == 0)
 
 	_leaf_particles(pos, rx * 0.82, h * 0.86, 60 if kind == 0 else 40)
 
@@ -1224,30 +1402,7 @@ func _add_card(st: SurfaceTool, base: Vector3, dir: Vector3, w: float, h: float,
 	var br: Vector3 = base + side
 	var tr: Vector3 = top + side
 	var tl: Vector3 = top - side
-	st.set_color(col)
-	st.set_normal(n)
-	st.set_uv(Vector2(0.0, 1.0))
-	st.add_vertex(bl)
-	st.set_color(col)
-	st.set_normal(n)
-	st.set_uv(Vector2(1.0, 1.0))
-	st.add_vertex(br)
-	st.set_color(col)
-	st.set_normal(n)
-	st.set_uv(Vector2(1.0, 0.0))
-	st.add_vertex(tr)
-	st.set_color(col)
-	st.set_normal(n)
-	st.set_uv(Vector2(0.0, 1.0))
-	st.add_vertex(bl)
-	st.set_color(col)
-	st.set_normal(n)
-	st.set_uv(Vector2(1.0, 0.0))
-	st.add_vertex(tr)
-	st.set_color(col)
-	st.set_normal(n)
-	st.set_uv(Vector2(0.0, 0.0))
-	st.add_vertex(tl)
+	_quad_uv(st, bl, br, tr, tl, n, col)
 
 
 func _clump(st: SurfaceTool, p: Vector3, size: float) -> void:
@@ -1370,8 +1525,7 @@ func _ground_leaves() -> void:
 		var p2: Vector3 = p + side + fwd
 		var p3: Vector3 = p - side + fwd
 		var n := Vector3.UP
-		_tri(st, p0, p1, p2, n, col)
-		_tri(st, p0, p2, p3, n, col)
+		_quad_uv(st, p0, p1, p2, p3, n, col)
 
 	var mesh: ArrayMesh = st.commit()
 	if mesh != null:

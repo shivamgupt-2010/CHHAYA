@@ -277,7 +277,7 @@ def main():
          horizon_cool=(0.610, 0.720, 0.890),
          ground=(0.300, 0.275, 0.230),
          sun_col=(1.00, 0.94, 0.82), sun_elev=50.0, sun_az=30.0,
-         sun_power=0.85, cover=0.44, haze=0.06,
+         sun_power=0.85, cover=0.60, haze=0.10,
          lit_col=(1.00, 0.99, 0.975), shade_col=(0.50, 0.56, 0.685),
          cirrus_k=0.22, softness=0.030, zenith_pow=0.55, detail=0.70)
 

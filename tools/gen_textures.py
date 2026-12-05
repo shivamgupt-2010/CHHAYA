@@ -314,6 +314,42 @@ def wood(out):
     save("wood_rough.png", np.stack([rough] * 3, -1), out)
 
 
+def bark(out):
+    """Banyan / neem bark: pale grey-brown, vertical fibres, horizontal
+    lenticel dashes, deep fissures with moss in the damp ones. Tiles."""
+    size = 512
+    fib = fbm((size, size), 2.2, 301, stretch=(0.45, 3.2))     # vertical grain
+    fine = fbm((size, size), 3.0, 302, stretch=(0.55, 2.4))
+    fis = 1.0 - np.abs(fbm((size, size), 2.0, 303, stretch=(0.30, 2.6)) * 2.0 - 1.0)
+    fis = smoothstep(0.25, 0.92, fis)
+    len_n = fbm((size, size), 2.6, 304, stretch=(0.12, 4.0))   # horizontal dashes
+    lent = smoothstep(0.68, 0.80, len_n) * smoothstep(0.52, 0.78,
+                                                      fbm((size, size), 3.0, 305))
+    moss_n = blur(fbm((size, size), 1.5, 306), 5)
+
+    base = 0.315 + 0.085 * fib + 0.035 * fine
+    col = np.stack([base * 1.02, base * 0.97, base * 0.90], -1)
+    # fissures: dark, slightly cooler
+    fis_v = 0.50 + 0.50 * fis
+    col *= fis_v[..., None]
+    # lenticels: pale raised dashes across the grain
+    col = col * (1.0 - lent[..., None] * 0.55) + \
+        np.stack([np.full_like(lent, 0.46), np.full_like(lent, 0.41),
+                  np.full_like(lent, 0.34)], -1) * (lent[..., None] * 0.55)
+    # moss in the deepest fissures only
+    moss = (1.0 - fis) * smoothstep(0.46, 0.70, moss_n) * 0.75
+    col = col * (1.0 - moss[..., None]) + \
+        np.array([0.085, 0.125, 0.045]) * moss[..., None]
+
+    height = 0.55 + 0.30 * fib - 0.38 * (1.0 - fis) + 0.14 * lent
+    height = blur(height, 1)
+    rough = 0.86 + 0.08 * fine + 0.06 * (1.0 - fis)
+
+    save("bark_albedo.png", col, out)
+    save("bark_normal.png", normal_from_height(height, 2.2), out)
+    save("bark_rough.png", np.stack([np.clip(rough, 0.3, 1.0)] * 3, -1), out)
+
+
 def clouds(out):
     """Equirect cloud band for the sky dome. RGBA, alpha = cloud cover."""
     w, h = 2048, 1024
@@ -346,6 +382,7 @@ def main():
     stone_floor(out)
     plaster(out)
     wood(out)
+    bark(out)
     clouds(out)
     print("done")
 

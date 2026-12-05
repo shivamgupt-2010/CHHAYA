@@ -19,9 +19,12 @@ void vertex() {
 	vec3 wp = VERTEX;
 	float ph = wp.x * 0.62 + wp.z * 0.51 + wp.y * 0.33;
 	float t = TIME;
+	// gust envelope: the canopy breathes in and out, it does not buzz
+	float gust = 0.62 + 0.38 * sin(t * 0.27 + wp.x * 0.035 + wp.z * 0.031)
+			* sin(t * 0.11 + 1.7);
 	VERTEX += vec3(sin(t * 1.15 + ph) * 0.030,
 			sin(t * 1.65 + ph * 1.7) * 0.012,
-			cos(t * 0.92 + ph * 0.8) * 0.026) * sway;
+			cos(t * 0.92 + ph * 0.8) * 0.026) * sway * gust;
 }
 
 void fragment() {

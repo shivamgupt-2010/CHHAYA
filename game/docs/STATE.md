@@ -1,61 +1,65 @@
 # CHHAYA — state
 
 ## Working agreement
-The Godot editor belongs to the user. I never launch or drive it.
-I use files, shell and `tools/check_gd.py`; the user presses Run when a visual
-check is needed. Details in `docs/WORKFLOW.md`.
+The Godot editor belongs to the user. I never launch or drive it. Verification is
+files, shell, `tools/check_gd.py` and `gdparse`/`gdlint`; the user presses **Run**
+when they want to see the build. Details in `docs/WORKFLOW.md`.
 
-## Day 1 — foundation (2026-12-05)
-- **Version control.** Bare repo at `/data/user/0/ai.antigem/files/home/chhaya.git`,
-  work tree `/storage/emulated/0/CHHAYA/game`, driven by the `git-chhaya` helper.
-  (git cannot `getcwd()` inside `/storage/emulated/0` on this device.)
-- **Capture harness.** `scripts/Capture.gd`, armed by `game/.capture`, writes fixed-
-  pose PNGs plus `shots/perf.txt` and quits.
-- **Static checker.** `tools/check_gd.py` — tab/space mixing, Variant `:=`,
-  res:// case mismatches, duplicate funcs, bracket balance, class_name. Passing.
-- **Performance budget.** `BUDGET.md` — 33.3 ms split, 300 draw-call ceiling.
-- **Story.** `docs/STORY_ENDING_v2.md` — Aarav burns the Ash-Seal instead of running;
-  freed, he watches the next Witness enter Shaniwar Wada. Part 2 = rescue under a
-  deadline, with the Keeper as a human antagonist.
-- **First real capture.** 7 poses, 22–31 fps, 159–386 draws, 20k–55k prims,
-  123 MB video memory. Baseline recorded.
+## Current build
 
-## Day 2 — the map gets its size (2026-12-05)
-Built in `World.gd`, all procedural, no new assets:
+**The plan is Shaniwar Wada's.** Delhi Darwaja at z = 0 with its round bastions,
+the processional axis through the forecourt, the inner gate range, the main court,
+the ruined Diwan-e-Aam and the south palace, gardens and arcades. No invented
+bazaar canyon, no surrounding city street: the fort is the set.
 
-- **Zone A, bazaar street.** 66 m of street from the gate court (z +31) to a
-  torana at z +93: six frontages a side with stepped heights, dark shop doorways,
-  shuttered windows, tilted cloth awnings, two bracket lamps, two trees, and an
-  undetailed city block beyond the torana. Warm paving material, deliberately
-  brighter than the fort so the gate reads as a step into shade.
-- **Zone D, north court.** Reached only through a new door cut in the back wall of
-  the Diwan-e-Aam: four steps down into an 8 m unlit neck, then a 50 × 37 m court
-  with a five-pillar arcade, kitchen block, storerooms, a dead tank and a black
-  stair mouth down to the channels. Cool stone, one cold lamp, no firelight.
-- **The route works.** The hall was previously unclimbable — its plinth is a 1.2 m
-  collider and every step was decoration. Added `_try_step()` to `Player.gd`
-  (test_move probe, lift, advance) and made the hall, north-door and gallery steps
-  solid. The gate, hall, gallery, north door and north court are now walkable.
-- **Enlarged enclosure.** Ground 210 × 210, side walls z −70 … +38, north wall at
-  z −70, outer curtain at z +38 opened with a 14 m mouth into the street.
+- **Walkable.** Ground, fort floor, gate passage, forecourt, inner gate, court,
+  Diwan plinth, south palace and every stair have collision. The player spawns
+  from `World.spawn_point` and respawns there if they fall below −18 m.
+- **Lighting.** `wada_day` is the default: sun at 50° elevation from the north-east,
+  blue sky with fair-weather cumulus, thin haze, no torch by default.
+- **Full body.** `Body.gd` builds a fully visible body (hands, forearms, thighs,
+  shins) under a yaw pivot; the head is hidden in first person.
+- **No harness.** The old `.capture` fixed-pose harness was removed so the map can
+  be walked freely. Baseline it recorded once: 15–26 fps on a Mali-G57, 33–204
+  draws, 350–420k prims, ~200 MB video memory.
 
-## Waiting on one manual Run
-`.capture` is armed. One Run produces 10 frames:
+## Art pipeline (all procedural)
 
-    01_street 02_gateway 03_spawn 04_courtyard 05_hall
-    06_hall_back 07_wing 08_neck 09_north 10_body
+| Asset | Generator | Notes |
+| --- | --- | --- |
+| Stone, plaster, wood, iron, bark | `tools/gen_textures.py` | 1024² PBR sets (bark 512²) |
+| Sky panoramas | `tools/gen_sky.py` | 2048×1024 equirect, `SKY_ONLY=day` |
+| Leaf sprays, grass clumps | `tools/gen_leafs.py` | 256² alpha cards |
+| Canopy, grass, ground leaves | `World.gd` + `shaders/leaf.gdshader` | merged meshes, world-space sway |
 
-and `shots/perf.txt`. That is the first look at the street, the doorway, the neck
-and the north court, plus honest numbers for the bigger map.
+The foliage cards are the important recent change: a canopy card is a spray of
+about twenty leaves on a twig, so a crown reads as foliage instead of a handful of
+large green flakes. Grass is a 256 px clump with foxtail seed heads. Bark has
+lenticels and moss in the fissures. All three are generated, inspected as PNGs,
+then imported with mipmaps.
 
-## Next (no Godot needed)
-1. Content kit: `scripts/Kit.gd` — reusable arch, jali, bracket, pillar, door,
-   crenellation builders, so Chapters II–IV are assembled rather than sculpted.
-2. Fill zones E/F (wing interiors) and the four bastions; they are still facades.
-3. Draw-call pass: 386 at spawn is over the 300 ceiling. Batch static geometry per
-   material before the wing interiors land.
+## Ageing pass (the fort is old)
 
-## Still open for the user
+- Floor texture: stains removed; deep dark joints, moss in the joints, wandering
+  cracks, crazing, per-flag tone variation.
+- Floor geometry: 78 settled slabs and 14 lifted flags break the plane; half-buried
+  rubble lies along the wall feet. All visual-only, no collision.
+- Walls: cracks, moss colonies and damp courses in the stone; low moss cushions at
+  the foot of the curtain walls.
+- Street lamps: five-metre cast-iron lamps with a stepped base, fluted column,
+  scroll brackets, glazed four-post lantern, pyramid cap and ball finial.
+
+## Story and scope
+
+- 8–15 hour dense first-person experience, "close to AAA" by craft rather than
+  asset count; realistic Shaniwar Wada, hotels, trains, forts, Kuldhara.
+- Ending v2 (`docs/STORY_ENDING_v2.md`): Aarav burns the Ash-Seal; the Witness is
+  the seal; he wakes six months earlier in Pune and sees the next Witness. Part 2
+  is a rescue under a deadline against a human Keeper.
+- Companion 60–70 minute in-engine film, cut on beat onsets.
+
+## Open for the user
+
 - Target PC OS/GPU for the desktop build.
 - Body style: modern tourist (current) vs period clothing.
-- Image generation still unavailable (`Invalid credential`); all art stays procedural.
+- Image generation is unavailable (`Invalid credential`); all art stays procedural.
