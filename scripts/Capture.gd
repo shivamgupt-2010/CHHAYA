@@ -16,13 +16,16 @@ var player: Node3D
 # Pose list. pos is the feet position, yaw/pitch in degrees.
 # yaw 0 looks down -Z (into the fort from the gate), yaw 180 looks back at the gate.
 const POSES: Array = [
-	{"name": "01_spawn", "pos": Vector3(0.0, 0.45, 21.0), "yaw": 0.0, "pitch": -1.0},
-	{"name": "02_courtyard", "pos": Vector3(0.0, 0.45, 2.0), "yaw": 0.0, "pitch": 4.0},
-	{"name": "03_hall", "pos": Vector3(0.0, 0.45, -7.0), "yaw": 0.0, "pitch": 3.0},
-	{"name": "04_hall_back", "pos": Vector3(0.0, 0.45, -16.0), "yaw": 180.0, "pitch": 0.0},
-	{"name": "05_wing", "pos": Vector3(13.0, 0.45, 2.0), "yaw": 90.0, "pitch": 0.0},
-	{"name": "06_body", "pos": Vector3(0.0, 0.45, 14.0), "yaw": 0.0, "pitch": -38.0},
-	{"name": "07_gate", "pos": Vector3(0.0, 0.45, -2.0), "yaw": 180.0, "pitch": 2.0},
+	{"name": "01_street", "pos": Vector3(0.0, 0.45, 84.0), "yaw": 0.0, "pitch": 3.0},
+	{"name": "02_gateway", "pos": Vector3(0.0, 0.45, 41.0), "yaw": 0.0, "pitch": 5.0},
+	{"name": "03_spawn", "pos": Vector3(0.0, 0.45, 21.0), "yaw": 0.0, "pitch": -1.0},
+	{"name": "04_courtyard", "pos": Vector3(0.0, 0.45, 2.0), "yaw": 0.0, "pitch": 4.0},
+	{"name": "05_hall", "pos": Vector3(0.0, 0.45, -7.0), "yaw": 0.0, "pitch": 3.0},
+	{"name": "06_hall_back", "pos": Vector3(0.0, 0.45, -16.0), "yaw": 180.0, "pitch": 0.0},
+	{"name": "07_wing", "pos": Vector3(13.0, 0.45, 2.0), "yaw": 90.0, "pitch": 0.0},
+	{"name": "08_neck", "pos": Vector3(0.0, 0.45, -27.0), "yaw": 0.0, "pitch": 0.0},
+	{"name": "09_north", "pos": Vector3(0.0, 0.45, -40.0), "yaw": 0.0, "pitch": 2.0},
+	{"name": "10_body", "pos": Vector3(0.0, 0.45, 14.0), "yaw": 0.0, "pitch": -38.0},
 ]
 
 const SETTLE_FRAMES := 22

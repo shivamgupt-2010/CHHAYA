@@ -12,7 +12,7 @@ const AIR_ACCEL := 2.6
 const GRAVITY := 20.0
 const JUMP_V := 4.8
 const EYE := 1.635
-const EYE_Z := -0.085
+const EYE_Z := -0.09
 
 const BODY_SCRIPT := preload("res://scripts/Body.gd")
 
@@ -72,11 +72,11 @@ func _build_rig() -> void:
 	# small fill that only touches the player body (cull mask 4 = layer 3),
 	# so hands and clothes read without washing out the world
 	var fill := OmniLight3D.new()
-	fill.position = Vector3(0.06, -0.10, -0.30)
+	fill.position = Vector3(0.06, -0.20, -0.50)
 	fill.light_color = Color(0.80, 0.84, 0.95)
-	fill.light_energy = 1.15
-	fill.omni_range = 2.6
-	fill.omni_attenuation = 1.6
+	fill.light_energy = 0.70
+	fill.omni_range = 2.4
+	fill.omni_attenuation = 2.0
 	fill.light_cull_mask = 4
 	pitch.add_child(fill)
 

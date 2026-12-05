@@ -200,21 +200,21 @@ func _build() -> void:
 	# ---- arms
 	shoulder_l = _pivot(chest, Vector3(-0.176, 0.315, 0))
 	_mi(shoulder_l, _sph(0.082), shirt, Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.95, 0.95))
-	_limb(shoulder_l, 0.295, 0.066, 0.050, shirt)
+	_limb(shoulder_l, 0.295, 0.060, 0.046, shirt)
 	elbow_l = _pivot(shoulder_l, Vector3(0, -0.295, 0))
 	elbow_l.rotation_degrees = Vector3(0, 0, 0)
 	_mi(elbow_l, _sph(0.052), skin, Vector3.ZERO)
 	_mi(elbow_l, _cyl(0.056, 0.053, 0.05), shirt, Vector3(0, -0.028, 0))
-	_limb(elbow_l, 0.245, 0.049, 0.038, skin)
+	_limb(elbow_l, 0.245, 0.044, 0.033, skin)
 	_hand(elbow_l, Vector3(0, -0.245, 0), false)
 
 	shoulder_r = _pivot(chest, Vector3(0.176, 0.315, 0))
 	_mi(shoulder_r, _sph(0.082), shirt, Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 0.95, 0.95))
-	_limb(shoulder_r, 0.295, 0.066, 0.050, shirt)
+	_limb(shoulder_r, 0.295, 0.060, 0.046, shirt)
 	elbow_r = _pivot(shoulder_r, Vector3(0, -0.295, 0))
 	_mi(elbow_r, _sph(0.052), skin, Vector3.ZERO)
 	_mi(elbow_r, _cyl(0.056, 0.053, 0.05), shirt, Vector3(0, -0.028, 0))
-	_limb(elbow_r, 0.245, 0.049, 0.038, skin)
+	_limb(elbow_r, 0.245, 0.044, 0.033, skin)
 	_hand(elbow_r, Vector3(0, -0.245, 0), true)
 
 	# watch on the left wrist
@@ -232,7 +232,7 @@ func _build() -> void:
 	# a spot looks down its local -Z; rotate -90 on X so it shines along the arm's -Y
 	torch_light.rotation_degrees = Vector3(-90, 0, 0)
 	torch_light.light_color = Color(1.0, 0.86, 0.66)
-	torch_light.light_energy = 4.4
+	torch_light.light_energy = 2.6
 	torch_light.spot_range = 26.0
 	torch_light.spot_angle = 35.0
 	torch_light.spot_angle_attenuation = 0.55
@@ -318,16 +318,16 @@ func animate(dt: float, hspeed: float, crouch: float, pitch: float) -> void:
 	knee_r.rotation.x = maxf(0.0, c) * 0.98 * clampf(amp, 0.0, 1.0) + crouch * 1.30
 
 	# right arm carries the torch; it follows the head a little
-	shoulder_r.rotation.x = 0.88 + pitch * 0.40 - s * 0.02 * gait
-	shoulder_r.rotation.z = -0.46
-	elbow_r.rotation.x = 1.10 - pitch * 0.22
-	elbow_r.rotation.y = 0.10
+	shoulder_r.rotation.x = 0.75 + pitch * 0.34 - s * 0.02 * gait
+	shoulder_r.rotation.z = 0.50
+	elbow_r.rotation.x = 0.95 - pitch * 0.18
+	elbow_r.rotation.y = 0.0
 
 	# left arm swings, and reaches forward when looking down
-	shoulder_l.rotation.x = 0.38 - s * 0.24 * gait + pitch * 0.38
-	shoulder_l.rotation.z = 0.16
-	elbow_l.rotation.x = 0.82 + maxf(0.0, s) * 0.14 * gait
-	elbow_l.rotation.y = 0.12
+	shoulder_l.rotation.x = 0.26 - s * 0.26 * gait + pitch * 0.30
+	shoulder_l.rotation.z = -0.10
+	elbow_l.rotation.x = 0.62 + maxf(0.0, s) * 0.16 * gait
+	elbow_l.rotation.y = 0.10
 
 	# breathing
 	var br: float = sin(t * 1.65) * 0.5 + 0.5
@@ -342,7 +342,7 @@ func _process(delta: float) -> void:
 	if torch_light == null:
 		return
 	var flick: float = sin(t * 12.7) * 0.05 + sin(t * 27.3 + 1.7) * 0.03 + sin(t * 5.1) * 0.02
-	torch_light.light_energy = (4.4 + flick * 4.0) if lit else 0.0
+	torch_light.light_energy = (2.6 + flick * 2.6) if lit else 0.0
 	torch_glow.light_energy = (0.55 + flick * 0.6) if lit else 0.0
 	torch_flame.visible = lit
 	if lit:

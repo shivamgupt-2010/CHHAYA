@@ -22,6 +22,12 @@ var m_void: StandardMaterial3D
 var m_shaft: StandardMaterial3D
 var m_flame: StandardMaterial3D
 var m_cloth: StandardMaterial3D
+var m_street: StandardMaterial3D
+var m_slop_a: StandardMaterial3D
+var m_slop_b: StandardMaterial3D
+var m_cold: StandardMaterial3D
+var m_awning_a: StandardMaterial3D
+var m_awning_b: StandardMaterial3D
 
 var torch_lights: Array[OmniLight3D] = []
 var flames: Array[MeshInstance3D] = []
@@ -37,10 +43,12 @@ func _ready() -> void:
 	_materials()
 	_environment()
 	_ground()
+	_street()
 	_gatehouse()
 	_hall()
 	_wings()
 	_gallery()
+	_north_court()
 	_well()
 	_trees()
 	_horizon()
@@ -74,16 +82,16 @@ func _materials() -> void:
 	var wd: Dictionary = TEX.wood()
 	var ir: Dictionary = TEX.iron()
 
-	m_wall = _mk(sw, Color(1, 1, 1), 0.86, true, 0.30)
+	m_wall = _mk(sw, Color(1, 1, 1), 0.86, true, 1.05)
 	m_wall.metallic_specular = 0.2
 	m_wall.normal_scale = 1.2
-	m_floor = _mk(sf, Color(1, 1, 1), 0.90, true, 0.34)
-	m_ground = _mk(sf, Color(0.92, 0.88, 0.82), 0.93, true, 0.16)
+	m_floor = _mk(sf, Color(1, 1, 1), 0.90, true, 0.85)
+	m_ground = _mk(sf, Color(0.92, 0.88, 0.82), 0.93, true, 0.30)
 	m_floor.metallic_specular = 0.18
-	m_plaster = _mk(pl, Color(1, 1, 1), 0.90, true, 0.32)
+	m_plaster = _mk(pl, Color(1, 1, 1), 0.90, true, 1.30)
 	m_plaster.metallic_specular = 0.12
 	m_plaster.normal_scale = 1.25
-	m_wood = _mk(wd, Color(1, 1, 1), 0.60, false, 2.0)
+	m_wood = _mk(wd, Color(1.45, 1.25, 1.05), 0.72, false, 2.0)
 	m_iron = _mk(ir, Color(1, 1, 1), 0.48, false, 2.0)
 	m_prop = _mk(sw, Color(0.92, 0.90, 0.86), 0.80, false, 1.4)
 	m_prop_plaster = _mk(pl, Color(0.95, 0.93, 0.88), 0.90, false, 1.4)
@@ -111,6 +119,18 @@ func _materials() -> void:
 	m_cloth = _mk(TEX.cloth(), Color(0.55, 0.10, 0.08), 0.95, false, 3.0)
 	m_cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
 
+	# zone A — the street is warmer and lighter than the fort on purpose: the
+	# gate has to read as a step into shade.
+	m_street = _mk(sf, Color(1.04, 0.96, 0.84), 0.96, true, 0.26)
+	m_slop_a = _mk(pl, Color(1.08, 0.99, 0.87), 0.93, true, 1.15)
+	m_slop_b = _mk(pl, Color(0.94, 0.94, 0.97), 0.93, true, 1.15)
+	# zone D — the north court is colder stone, no firelight
+	m_cold = _mk(sf, Color(0.84, 0.88, 0.94), 0.93, true, 0.80)
+	m_awning_a = _mk(TEX.cloth(), Color(0.82, 0.55, 0.24), 0.95, false, 2.2)
+	m_awning_a.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m_awning_b = _mk(TEX.cloth(), Color(0.26, 0.33, 0.58), 0.95, false, 2.2)
+	m_awning_b.cull_mode = BaseMaterial3D.CULL_DISABLED
+
 
 func _environment() -> void:
 	var env := Environment.new()
@@ -128,16 +148,16 @@ func _environment() -> void:
 	env.sky = sky
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.36, 0.42, 0.58)
-	env.ambient_light_energy = 1.9
+	env.ambient_light_color = Color(0.27, 0.30, 0.39)
+	env.ambient_light_energy = 1.0
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.18
+	env.tonemap_exposure = 1.22
 	env.tonemap_white = 5.5
 
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.235, 0.215, 0.205)
 	env.fog_light_energy = 0.9
-	env.fog_density = 0.0055
+	env.fog_density = 0.0045
 	env.fog_sky_affect = 0.35
 	env.fog_aerial_perspective = 0.25
 
@@ -159,7 +179,7 @@ func _environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, -62, 0)
 	sun.light_color = Color(1.0, 0.755, 0.520)
-	sun.light_energy = 3.05
+	sun.light_energy = 3.60
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 70.0
 	sun.shadow_bias = 0.05
@@ -248,12 +268,16 @@ func _crenel_row(x0: float, x1: float, y: float, z: float, step: float = 2.4) ->
 # ------------------------------------------------------------------ ground
 
 func _ground() -> void:
-	_box(Vector3(0, -0.65, 10), Vector3(130, 1.3, 130), m_ground)
+	_box(Vector3(0, -0.65, 10), Vector3(210, 1.3, 210), m_ground)
 	_box(Vector3(0, 0.02, 14), Vector3(46, 0.14, 36), m_floor)
-	# boundary walls so the world stays enclosed
-	_box(Vector3(-25, 3.0, 8), Vector3(1.2, 6.0, 60), m_plaster)
-	_box(Vector3(25, 3.0, 8), Vector3(1.2, 6.0, 60), m_plaster)
-	_box(Vector3(0, 3.0, 38), Vector3(50, 6.0, 1.2), m_plaster)
+	# boundary walls run the whole length of the enlarged Wada, z +38 … −70
+	_box(Vector3(-25, 3.0, -16), Vector3(1.2, 6.0, 108), m_plaster)
+	_box(Vector3(25, 3.0, -16), Vector3(1.2, 6.0, 108), m_plaster)
+	# the outer curtain, with a fourteen-metre mouth where the bazaar begins
+	_box(Vector3(-16, 2.5, 38), Vector3(18.0, 5.0, 1.2), m_plaster)
+	_box(Vector3(16, 2.5, 38), Vector3(18.0, 5.0, 1.2), m_plaster)
+	# the far wall of the north court
+	_box(Vector3(0, 3.4, -70), Vector3(50.0, 6.8, 1.2), m_plaster)
 
 
 # ------------------------------------------------------------------ gatehouse
@@ -318,12 +342,15 @@ func _hall() -> void:
 		_box(Vector3(0, 0.15 + float(i) * 0.26, -2.55 - float(i) * 0.55), Vector3(12.0, 0.26, 0.6), m_floor, false)
 	_box(Vector3(0, 1.22, -2.6), Vector3(12.0, 0.10, 0.8), m_prop, false)
 
-	# back and side walls
-	_box(Vector3(0, 4.9, -25.0), Vector3(36, 8.6, 0.9), m_plaster)
+	# back and side walls — the back wall is cut by the door into the north court
+	_box(Vector3(-9.8, 4.9, -25.0), Vector3(16.4, 8.6, 0.9), m_plaster)
+	_box(Vector3(9.8, 4.9, -25.0), Vector3(16.4, 8.6, 0.9), m_plaster)
+	_box(Vector3(0.0, 6.9, -25.0), Vector3(3.2, 5.4, 0.9), m_plaster)
 	_box(Vector3(-18.0, 4.9, -14.0), Vector3(0.9, 8.6, 22.0), m_plaster)
 	_box(Vector3(18.0, 4.9, -14.0), Vector3(0.9, 8.6, 22.0), m_plaster)
 	# stone dado
-	_box(Vector3(0, 1.85, -24.5), Vector3(36, 1.3, 0.4), m_wall, false)
+	_box(Vector3(-10.4, 1.85, -24.5), Vector3(15.2, 1.3, 0.4), m_wall, false)
+	_box(Vector3(10.4, 1.85, -24.5), Vector3(15.2, 1.3, 0.4), m_wall, false)
 	_box(Vector3(-17.5, 1.85, -14.0), Vector3(0.4, 1.3, 22.0), m_wall, false)
 	_box(Vector3(17.5, 1.85, -14.0), Vector3(0.4, 1.3, 22.0), m_wall, false)
 
@@ -349,11 +376,17 @@ func _hall() -> void:
 	_box(Vector3(11.5, 7.45, -14), Vector3(0.34, 0.34, 21), m_wood, false)
 	_box(Vector3(0, 7.45, -14), Vector3(0.40, 0.34, 21), m_wood, false)
 
-	# rear niches with dark insides
-	for x2 in [-9.0, 0.0, 9.0]:
+	# rear niches with dark insides; the centre bay is now a doorway
+	for x2 in [-9.0, 9.0]:
 		_box(Vector3(x2, 3.05, -24.4), Vector3(3.0, 3.7, 0.35), m_void, false)
 		_arch_ring(Vector3(x2, 4.9, -24.2), 1.5, 1.5, 0.4, m_prop)
 		_box(Vector3(x2, 1.25, -24.1), Vector3(3.6, 0.35, 0.5), m_prop, false)
+
+	# the north door: teak frame, iron strap, a step down beyond
+	_arch_ring(Vector3(0.0, 4.2, -24.4), 1.6, 1.6, 0.4, m_prop)
+	_box(Vector3(0.0, 1.32, -24.55), Vector3(3.6, 0.24, 0.7), m_prop, false)
+	_box(Vector3(-1.62, 1.35, -24.6), Vector3(0.22, 2.7, 0.7), m_wood, false)
+	_box(Vector3(1.62, 1.35, -24.6), Vector3(0.22, 2.7, 0.7), m_wood, false)
 
 	# plaster patches / string course
 	_box(Vector3(0, 5.6, -24.3), Vector3(36, 0.22, 0.3), m_prop, false)
@@ -364,13 +397,13 @@ func _hall() -> void:
 	_wall_torch(Vector3(11.5, 3.2, -18.0), Vector3(0, -90, 0), false)
 
 	# warm interior fill so the hall reads as a room, not a hole
-	for p in [Vector3(-6.0, 5.6, -9.5), Vector3(6.0, 5.6, -9.5)]:
+	for p in [Vector3(-7.0, 6.2, -8.0), Vector3(7.0, 6.2, -8.0), Vector3(-7.0, 6.2, -19.0), Vector3(7.0, 6.2, -19.0)]:
 		var room := OmniLight3D.new()
 		room.position = p
-		room.light_color = Color(1.0, 0.70, 0.44)
-		room.light_energy = 2.0
-		room.omni_range = 15.0
-		room.omni_attenuation = 1.25
+		room.light_color = Color(1.0, 0.70, 0.42)
+		room.light_energy = 3.2
+		room.omni_range = 17.0
+		room.omni_attenuation = 1.1
 		add_child(room)
 
 
@@ -404,6 +437,128 @@ func _wings() -> void:
 	# parapets on the wings
 	_box(Vector3(-21.0, 8.6, -4.0), Vector3(8.4, 0.5, 30.4), m_prop, false)
 	_box(Vector3(21.0, 8.6, -4.0), Vector3(8.4, 0.5, 30.4), m_prop, false)
+
+
+# ------------------------------------------------------------------ street
+
+func _street() -> void:
+	# Zone A — the bazaar approach outside the gate. Deliberately the brightest
+	# and most populated space in the game: the player should want to stay out
+	# here. Everything past the gate is shade.
+	var z0: float = 31.0
+	var z1: float = 97.0
+	var zc_mid: float = (z0 + z1) * 0.5
+	_box(Vector3(0.0, 0.02, zc_mid), Vector3(34.0, 0.14, z1 - z0), m_street)
+	# worn stone spine, and two open gutters either side of it
+	_box(Vector3(0.0, 0.06, zc_mid), Vector3(2.4, 0.10, z1 - z0 - 8.0), m_floor, false)
+	_box(Vector3(-9.0, 0.095, zc_mid), Vector3(1.2, 0.02, z1 - z0 - 8.0), m_void, false)
+	_box(Vector3(9.0, 0.095, zc_mid), Vector3(1.2, 0.02, z1 - z0 - 8.0), m_void, false)
+
+	# six frontages a side, stepped heights so the skyline is not a wall
+	var hts: Array = [5.6, 7.8, 4.9, 8.6, 6.2, 5.4]
+	for i in range(6):
+		var zc: float = 43.0 + float(i) * 9.2
+		var hw: float = float(hts[i])
+		var he: float = float(hts[(i + 3) % 6])
+		var mw: StandardMaterial3D = m_slop_a if i % 2 == 0 else m_slop_b
+		var me: StandardMaterial3D = m_slop_b if i % 2 == 0 else m_slop_a
+		_box(Vector3(-22.5, hw * 0.5, zc), Vector3(11.0, hw, 8.6), mw)
+		_box(Vector3(22.5, he * 0.5, zc), Vector3(11.0, he, 8.6), me)
+
+		# shopfront: one dark doorway, and a shuttered window on alternate blocks
+		_box(Vector3(-17.15, 1.35, zc + 2.2), Vector3(0.5, 2.7, 1.9), m_void, false)
+		_box(Vector3(17.15, 1.35, zc - 2.2), Vector3(0.5, 2.7, 1.9), m_void, false)
+		if i % 2 == 0:
+			_box(Vector3(-17.15, 3.9, zc - 2.0), Vector3(0.45, 1.5, 1.3), m_void, false)
+			_box(Vector3(17.15, 3.9, zc + 2.0), Vector3(0.45, 1.5, 1.3), m_void, false)
+
+		# cloth awning tilted out over the street
+		var aw: StandardMaterial3D = m_awning_a if i % 3 == 0 else m_awning_b
+		_box(Vector3(-15.4, 3.25, zc), Vector3(3.2, 0.10, 2.6), aw, false, Vector3(0, 0, -20))
+		_box(Vector3(15.4, 3.25, zc), Vector3(3.2, 0.10, 2.6), aw, false, Vector3(0, 0, 20))
+
+	# two bracket lamps on the frontages
+	_wall_torch(Vector3(-16.6, 3.5, 58.0), Vector3(0, 90, 0))
+	_wall_torch(Vector3(16.6, 3.5, 74.0), Vector3(0, -90, 0))
+
+	# trees at the widest point, so the street has vertical silhouettes
+	_tree(Vector3(12.4, 0.0, 63.0), 1.35)
+	_tree(Vector3(-13.0, 0.0, 51.0), 1.05)
+
+	# the torana at the far end: two piers and a lintel framing the city beyond
+	_box(Vector3(-8.6, 4.0, 93.0), Vector3(1.8, 8.0, 1.8), m_wall)
+	_box(Vector3(8.6, 4.0, 93.0), Vector3(1.8, 8.0, 1.8), m_wall)
+	_box(Vector3(0.0, 8.3, 93.0), Vector3(19.0, 1.1, 1.4), m_wall, false)
+	_box(Vector3(0.0, 7.4, 93.2), Vector3(17.0, 0.35, 1.8), m_prop, false)
+	for i in range(5):
+		var bx: float = -8.0 + float(i) * 4.0
+		_box(Vector3(bx, 9.15, 93.0), Vector3(1.2, 0.7, 1.3), m_wall, false)
+
+	# beyond the torana the city keeps going, unlit and undetailed
+	for i in range(7):
+		var x: float = -27.0 + float(i) * 9.0
+		var h: float = 5.0 + float(i % 3) * 2.4
+		_box(Vector3(x, h * 0.5, 103.0 + float(i % 2) * 4.0), Vector3(8.0, h, 10.0), m_slop_b, false)
+
+
+# ------------------------------------------------------------------ north court
+
+func _north_court() -> void:
+	# Zone D — behind the Diwan-e-Aam, reached only through the north door.
+	# Colder, emptier, no firelight: the fort getting older as the player walks in.
+	var nz: float = -51.5
+
+	# the neck: eight metres of low passage with no light of its own
+	_box(Vector3(0.0, 0.02, -29.0), Vector3(10.0, 0.14, 8.0), m_cold)
+	_box(Vector3(-5.4, 2.2, -29.0), Vector3(0.8, 4.4, 8.0), m_plaster)
+	_box(Vector3(5.4, 2.2, -29.0), Vector3(0.8, 4.4, 8.0), m_plaster)
+	_box(Vector3(0.0, 4.0, -29.0), Vector3(11.6, 0.8, 8.0), m_wood, false)
+	_box(Vector3(0.0, 0.07, -25.2), Vector3(9.0, 0.14, 0.7), m_prop, false)
+	# service mass either side of the neck, so behind the hall is solid, not a seam
+	_box(Vector3(-15.2, 2.2, -29.0), Vector3(19.6, 4.4, 8.0), m_plaster)
+	_box(Vector3(15.2, 2.2, -29.0), Vector3(19.6, 4.4, 8.0), m_plaster)
+
+	# the court
+	_box(Vector3(0.0, 0.02, nz), Vector3(50.0, 0.14, 37.0), m_cold)
+
+	# arcade along the north side: five plain pillars, a beam, a low roof
+	for i in range(5):
+		var px: float = -12.0 + float(i) * 6.0
+		_cyl(Vector3(px, 2.6, -64.0), 0.42, 5.2, m_wall, true, 12)
+	_box(Vector3(0.0, 5.35, -64.0), Vector3(25.5, 0.55, 0.75), m_prop, false)
+	_box(Vector3(0.0, 4.95, -66.8), Vector3(26.0, 0.30, 6.4), m_wood, false)
+
+	# kitchen block, east: three open doors, two chimneys
+	_box(Vector3(21.0, 3.0, -50.0), Vector3(8.0, 6.0, 26.0), m_slop_b)
+	for kz: float in [-44.0, -50.0, -56.0]:
+		_box(Vector3(16.9, 1.35, kz), Vector3(0.5, 2.7, 1.8), m_void, false)
+	_box(Vector3(19.0, 6.6, -46.0), Vector3(1.1, 1.4, 1.1), m_prop, false)
+	_box(Vector3(23.0, 6.9, -54.0), Vector3(1.1, 1.8, 1.1), m_prop, false)
+
+	# storerooms, west: two doors
+	_box(Vector3(-21.0, 3.4, -52.0), Vector3(8.0, 6.8, 22.0), m_slop_a)
+	for sz: float in [-47.0, -55.0]:
+		_box(Vector3(-16.9, 1.35, sz), Vector3(0.5, 2.7, 1.8), m_void, false)
+
+	# the dead tank in the middle of the court
+	_box(Vector3(0.0, 0.09, -46.0), Vector3(9.0, 0.06, 9.0), m_void, false)
+	_box(Vector3(0.0, 0.42, -41.6), Vector3(9.6, 0.84, 0.6), m_prop, false)
+	_box(Vector3(0.0, 0.42, -50.4), Vector3(9.6, 0.84, 0.6), m_prop, false)
+	_box(Vector3(-4.6, 0.42, -46.0), Vector3(0.6, 0.84, 9.6), m_prop, false)
+	_box(Vector3(4.6, 0.42, -46.0), Vector3(0.6, 0.84, 9.6), m_prop, false)
+
+	# the way down to the channels: a black stair mouth in the north-west corner
+	_box(Vector3(-16.0, 0.30, -60.0), Vector3(4.4, 0.60, 3.6), m_prop, false)
+	_box(Vector3(-16.0, 0.62, -60.0), Vector3(4.0, 0.06, 3.2), m_void, false)
+
+	# one cold lamp, far away, so the scale of the court reads at all
+	var lamp := OmniLight3D.new()
+	lamp.position = Vector3(0.0, 3.6, -37.0)
+	lamp.light_color = Color(0.60, 0.70, 0.98)
+	lamp.light_energy = 0.60
+	lamp.omni_range = 18.0
+	lamp.omni_attenuation = 1.7
+	add_child(lamp)
 
 
 func _gallery() -> void:

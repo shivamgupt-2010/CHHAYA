@@ -145,11 +145,11 @@ static func stone_floor() -> Dictionary:
 			var v: float = 0.285 * jit + (n - 0.5) * 0.085
 			v *= 0.72 + 0.38 * stain
 			if joint:
-				v *= 0.66
+				v *= 0.78
 			if crack < 0.004:
 				v *= 0.86
 			a.set_pixel(x, y, Color(v * 1.08, v * 1.0, v * 0.88))
-			h[i] = 0.45 if joint else 0.82
+			h[i] = 0.58 if joint else 0.82
 			r[i] = 0.95 if joint else 0.88 + (n - 0.5) * 0.10
 	var out: Dictionary = _finish(a, h, r, 1.6)
 	_cache["stone_floor"] = out
