@@ -1125,7 +1125,7 @@ func _leaf_canopy(centre: Vector3, rx: float, ry: float, rz: float, k: float,
 	# single leaf. The crown is still sampled as an even shell, but every
 	# triangle now contributes twenty leaves, so the silhouette is fine and the
 	# gaps between cards are small. Same triangle budget, far more foliage.
-	var total: int = int((1400.0 if _leaf_sprig else 2250.0) * clampf(k, 0.70, 1.55))
+	var total: int = int((1400.0 if _leaf_sprig else 2250.0) * clampf(k * k, 0.16, 2.40))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
@@ -1291,21 +1291,24 @@ func _leaf_particles(pos: Vector3, radius: float, crown_y: float, count: int) ->
 
 
 func _tree(pos: Vector3, scale_k: float, kind: int = 0) -> void:
-	# Two habits: a broad banyan (kind 0) with a low wide crown, hanging mass
-	# and aerial roots, and a taller neem (kind 1) with a narrow high canopy.
+	# Two living habits: a broad banyan (kind 0) with a low wide crown, hanging
+	# mass and aerial roots, and a taller neem (kind 1) with a narrow high
+	# canopy. Kind 2 is the third stage of a tree's life: dead, barkless, no
+	# leaves, the limbs silver where the weather has scoured them.
+	var dead: bool = kind == 2
 	_rng.seed = int(pos.x * 31.0 + pos.z * 17.0 + scale_k * 100.0 + float(kind) * 7.0)
-	var h: float = (6.4 if kind == 0 else 7.6) * scale_k
-	var trunk_r: float = (0.46 if kind == 0 else 0.32) * scale_k
+	var h: float = (6.4 if kind == 0 else (5.4 if dead else 7.6)) * scale_k
+	var trunk_r: float = (0.46 if kind == 0 else (0.42 if dead else 0.32)) * scale_k
 	var base: Vector3 = pos
 	var lean := Vector3(_rng.randf_range(-0.28, 0.28), 0.0, _rng.randf_range(-0.28, 0.28)) * scale_k
 
-	var rx: float = (4.7 if kind == 0 else 2.6) * scale_k
-	var ry: float = (2.95 if kind == 0 else 2.05) * scale_k
+	var rx: float = (4.7 if kind == 0 else (3.6 if dead else 2.6)) * scale_k
+	var ry: float = (2.95 if kind == 0 else (2.55 if dead else 2.05)) * scale_k
 	var rz: float = rx * 0.94
 	var crown: Vector3 = pos + Vector3(lean.x, h * (0.86 if kind == 0 else 1.00), lean.z)
 
 	# buttress roots: a real banyan sits in a flare of root, not on a pole
-	var n_but: int = 5 if kind == 0 else 3
+	var n_but: int = 5 if kind == 0 else (4 if dead else 3)
 	for i in range(n_but):
 		var ba: float = TAU * float(i) / float(n_but) + _rng.randf_range(-0.40, 0.40)
 		_branch(base + Vector3(cos(ba) * trunk_r * 0.75, 0.06, sin(ba) * trunk_r * 0.75),
@@ -1334,7 +1337,7 @@ func _tree(pos: Vector3, scale_k: float, kind: int = 0) -> void:
 
 	# limbs that reach into the crown: bare wood seen through leaves is what
 	# stops a canopy reading as a green ball floating on a stick
-	for bi in range(3 if kind == 0 else 2):
+	for bi in range(4 if dead else (3 if kind == 0 else 2)):
 		var ia: float = TAU * float(bi) / 3.0 + _rng.randf_range(-0.6, 0.6)
 		var iend: Vector3 = crown + Vector3(cos(ia) * rx * _rng.randf_range(0.30, 0.68),
 			_rng.randf_range(-0.30, 0.40) * ry, sin(ia) * rz * _rng.randf_range(0.30, 0.68))
@@ -1343,7 +1346,7 @@ func _tree(pos: Vector3, scale_k: float, kind: int = 0) -> void:
 	# aerial roots: the banyan's signature. Thin, tapered, hanging free below
 	# the crown, never touching the ground, so they read as roots and not as
 	# scaffolding.
-	if kind == 0:
+	if kind == 0 and not dead:
 		for i in range(18):
 			var ra: float = _rng.randf() * TAU
 			var rr2: float = rx * _rng.randf_range(0.35, 0.92)
@@ -1357,9 +1360,10 @@ func _tree(pos: Vector3, scale_k: float, kind: int = 0) -> void:
 			_branch(start, midp, 0.042 * scale_k, 0.022 * scale_k, 5)
 			_branch(midp, endp, 0.022 * scale_k, 0.006 * scale_k, 4)
 
-	_leaf_canopy(crown, rx, ry, rz, scale_k, kind == 0)
-
-	_leaf_particles(pos, rx * 0.82, h * 0.86, 60 if kind == 0 else 40)
+	if not dead:
+		_leaf_canopy(crown, rx, ry, rz, scale_k, kind == 0)
+		_leaf_particles(pos, rx * 0.82, h * 0.86,
+			int((60 if kind == 0 else 40) * clampf(scale_k, 0.45, 1.4)))
 
 
 func _trees() -> void:
@@ -1377,6 +1381,11 @@ func _trees() -> void:
 	_tree(Vector3(24.0, -0.10, 30.0), 0.80, 1)
 	_tree(Vector3(-23.0, -0.10, 33.0), 0.76, 0)
 	_tree(Vector3(31.0, -0.10, 9.0), 0.66, 1)
+	# the other stages of a tree's life, so the avenue is a grove and not a
+	# row of clones: a dead banyan struck by lightning, and two young trees
+	_tree(Vector3(-24.0, -0.10, 8.0), 0.70, 2)
+	_tree(Vector3(19.5, -0.10, 12.0), 0.40, 1)
+	_tree(Vector3(13.0, -0.07, 27.5), 0.34, 0)
 
 
 var _grass_mat: ShaderMaterial
