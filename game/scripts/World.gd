@@ -142,9 +142,10 @@ func _materials() -> void:
 	m_ground = _mk(sf, Color(0.72, 0.71, 0.66), 1.0, true, 0.16)
 	m_plaster = _mk(pl, Color(1.0, 0.98, 0.92), 1.0, true, 0.30)
 	m_plaster.metallic_specular = 0.08
-	m_wood = _mk(wd, Color(1.05, 0.95, 0.84), 1.0, false, 1.0)
+	m_wood = _mk(wd, Color(0.82, 0.72, 0.60), 1.0, false, 1.0)
 	m_iron = _mk(ir, Color(0.34, 0.34, 0.36), 0.55, false, 2.0)
-	m_prop = _mk(sw, Color(0.98, 0.96, 0.92), 1.0, true, 0.34)
+	m_prop = _mk(bl, Color(0.96, 0.94, 0.90), 1.0, true, 0.42)
+	m_prop.normal_scale = 1.10
 	m_prop_plaster = _mk(pl, Color(1.0, 0.97, 0.90), 1.0, true, 0.46)
 	# damp moss at the foot of the walls: the texture carries the fine growth,
 	# these are the cushions that give it a silhouette against the light
