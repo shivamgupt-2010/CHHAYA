@@ -1372,6 +1372,11 @@ func _trees() -> void:
 	_tree(Vector3(40.0, 0.0, -20.0), 0.82, 1)
 	_tree(Vector3(-14.0, -0.10, 14.0), 0.85, 0)
 	_tree(Vector3(16.0, -0.10, 18.0), 0.72, 1)
+	# further back along the plain, so the approach has depth instead of two
+	# specimen trees on an empty field
+	_tree(Vector3(24.0, -0.10, 30.0), 0.80, 1)
+	_tree(Vector3(-23.0, -0.10, 33.0), 0.76, 0)
+	_tree(Vector3(31.0, -0.10, 9.0), 0.66, 1)
 
 
 var _grass_mat: ShaderMaterial
@@ -1503,14 +1508,19 @@ func _ground_leaves() -> void:
 	_rng.seed = 4411
 	var pilots: Array[Vector3] = [Vector3(-10.0, 0.0, -55.0), Vector3(-46.0, 0.0, -62.0),
 		Vector3(40.0, 0.0, -64.0), Vector3(-40.0, 0.0, -23.0), Vector3(40.0, 0.0, -20.0),
-		Vector3(-14.0, 0.0, 14.0), Vector3(16.0, 0.0, 18.0)]
+		Vector3(-14.0, 0.0, 14.0), Vector3(16.0, 0.0, 18.0), Vector3(24.0, 0.0, 30.0),
+		Vector3(-23.0, 0.0, 33.0), Vector3(31.0, 0.0, 9.0)]
 	for i in range(460):
 		var c: Vector3 = pilots[_rng.randi() % pilots.size()]
 		var r: float = _rng.randf_range(0.5, 5.5)
 		var a: float = _rng.randf() * TAU
 		var p := Vector3(c.x + cos(a) * r, 0.03, c.z + sin(a) * r)
-		if absf(p.x) > 76.0 or p.z < -117.0 or p.z > 33.0:
+		if absf(p.x) > 76.0 or p.z < -117.0 or p.z > 40.0:
 			continue
+		# the plain outside the gate sits 10 cm below the fort floor: dropped
+		# leaves follow the surface they land on instead of hanging in the air
+		if p.z > 1.5 and absf(p.x) > 7.1:
+			p.y = -0.052 if p.z > 22.0 else -0.082
 		var yaw: float = _rng.randf() * TAU
 		var dir := Vector3(cos(yaw), 0.0, sin(yaw))
 		var warm: float = _rng.randf()

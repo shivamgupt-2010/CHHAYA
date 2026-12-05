@@ -1,6 +1,4 @@
 .godot/
-shots/
-.capture
 *.tmp
 *.log
 .DS_Store
