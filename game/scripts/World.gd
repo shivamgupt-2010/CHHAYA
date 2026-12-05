@@ -377,6 +377,138 @@ func _sph(pos: Vector3, r: float, sy: float, mat: Material,
 	return mi
 
 
+func _cyl_rot(pos: Vector3, r_top: float, r_bot: float, h: float, mat: Material,
+		rot: Vector3 = Vector3.ZERO, seg: int = 16) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r_top
+	cm.bottom_radius = r_bot
+	cm.height = h
+	cm.radial_segments = seg
+	mi.mesh = cm
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation_degrees = rot
+	add_child(mi)
+	return mi
+
+
+func _barrel(p: Vector3, r: float, h: float, yaw: float = 0.0) -> void:
+	# A coopered barrel: three truncated staves stacked so the belly bulges,
+	# with three iron hoops holding it. Cheap, and it reads instantly as a
+	# working fort rather than a diagram.
+	var belly: float = r * 1.12
+	_cyl_rot(p + Vector3(0, h * 0.16, 0), belly, r * 0.93, h * 0.32, m_wood,
+		Vector3(0, yaw, 0), 14)
+	_cyl_rot(p + Vector3(0, h * 0.50, 0), belly, belly, h * 0.38, m_wood,
+		Vector3(0, yaw, 0), 14)
+	_cyl_rot(p + Vector3(0, h * 0.84, 0), r * 0.93, belly, h * 0.32, m_wood,
+		Vector3(0, yaw, 0), 14)
+	for fy in [0.20, 0.50, 0.80]:
+		_cyl_rot(p + Vector3(0, h * float(fy), 0), belly + 0.018, belly + 0.018,
+			h * 0.055, m_iron, Vector3(0, yaw, 0), 14)
+
+
+func _wheel(center: Vector3, r: float, yaw: float, lean: float = 0.0,
+		mat: Material = null) -> void:
+	# A cart wheel standing in its own plane: torus rim, eight spokes, iron hub.
+	# The pivot carries the whole wheel so a leaning spare is one transform.
+	var m: Material = m_wood if mat == null else mat
+	var pivot := Node3D.new()
+	pivot.position = center
+	pivot.rotation_degrees = Vector3(0.0, yaw, lean)
+	add_child(pivot)
+
+	var rim := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = r * 0.76
+	tm.outer_radius = r
+	tm.rings = 8
+	tm.ring_segments = 22
+	rim.mesh = tm
+	rim.material_override = m
+	# the torus lies in XZ with its axis on Y; stand it up so its axis is Z
+	rim.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	pivot.add_child(rim)
+
+	for i in range(8):
+		var s := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.052, r * 1.72, 0.052)
+		s.mesh = bm
+		s.material_override = m
+		s.rotation_degrees = Vector3(0.0, 0.0, float(i) * 22.5)
+		pivot.add_child(s)
+
+	var hub := MeshInstance3D.new()
+	var hm := CylinderMesh.new()
+	hm.top_radius = r * 0.17
+	hm.bottom_radius = r * 0.17
+	hm.height = 0.16
+	hm.radial_segments = 12
+	hub.mesh = hm
+	hub.material_override = m_iron
+	hub.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	pivot.add_child(hub)
+
+
+func _cart(p: Vector3, yaw: float) -> void:
+	# A two-wheeled bullock cart, tipped back on its shafts. The wheels are the
+	# real thing: spoked, iron-tyred, taller than a person's waist.
+	var ry: float = deg_to_rad(yaw)
+	var side := Vector3(sin(ry), 0.0, cos(ry))
+	var fwd := Vector3(cos(ry), 0.0, -sin(ry))
+	var r: float = 0.78
+	for s in [-1.0, 1.0]:
+		_wheel(p + side * (0.86 * float(s)) + Vector3(0.0, r, 0.0), r, yaw)
+	# axle and bed
+	_cyl_rot(p + Vector3(0.0, r, 0.0), 0.07, 0.07, 1.84, m_iron,
+		Vector3(90.0, yaw, 0.0), 8)
+	_box(p + Vector3(0.0, r + 0.34, 0.0), Vector3(2.30, 0.12, 1.30), m_wood, true,
+		Vector3(0.0, yaw, 0.0))
+	for s2 in [-1.0, 1.0]:
+		_box(p + Vector3(0.0, r + 0.52, 0.0) + side * (0.62 * float(s2)),
+			Vector3(2.30, 0.24, 0.07), m_wood, false, Vector3(0.0, yaw, 0.0))
+		_box(p + Vector3(0.0, r + 0.52, 0.0) + fwd * (1.12 * float(s2)),
+			Vector3(0.07, 0.24, 1.24), m_wood, false, Vector3(0.0, yaw, 0.0))
+	# the shafts, resting on the ground toward the front
+	for s3 in [-1.0, 1.0]:
+		_box(p + fwd * 1.55 + side * (0.55 * float(s3)) + Vector3(0.0, 0.46, 0.0),
+			Vector3(1.50, 0.10, 0.10), m_wood, false, Vector3(0.0, yaw, 0.0))
+
+
+func _planter(p: Vector3, w: float) -> void:
+	# A square basalt trough with dark soil and a shock of monsoon weeds. The
+	# reference has these against the arcade and the palace steps.
+	_box(p + Vector3(0.0, 0.26, 0.0), Vector3(w, 0.52, w), m_prop, true)
+	_box(p + Vector3(0.0, 0.50, 0.0), Vector3(w * 0.84, 0.10, w * 0.84), m_prop, false)
+	_box(p + Vector3(0.0, 0.55, 0.0), Vector3(w * 0.70, 0.04, w * 0.70), m_soil, false)
+	_grass_materials()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(7):
+		var off := Vector3(_rng.randf_range(-0.30, 0.30), 0.0, _rng.randf_range(-0.30, 0.30)) * w
+		_clump(st, p + off + Vector3(0.0, 0.56, 0.0), _rng.randf_range(0.34, 0.62))
+	var mesh: ArrayMesh = st.commit()
+	if mesh == null:
+		return
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = _grass_mat
+	add_child(mi)
+
+
+func _bracket(p: Vector3, side: float) -> void:
+	# Carved teak corbel under the first-floor slab, the dark timber that frames
+	# every arcade bay in the reference. Projects out over the colonnade.
+	var ang: float = 34.0 * (1.0 if side > 0.0 else -1.0)
+	_box(p + Vector3(-side * 0.52, 0.02, 0.0), Vector3(1.18, 0.20, 0.26), m_wood,
+		false, Vector3(0.0, 0.0, ang))
+	_box(p + Vector3(-side * 1.02, -0.22, 0.0), Vector3(0.16, 0.44, 0.24), m_wood,
+		false, Vector3(0.0, 0.0, ang * 0.35))
+	_sph(p + Vector3(-side * 1.02, -0.48, 0.0), 0.10, 1.25, m_wood)
+
+
 func _pillar(pos: Vector3, r: float, h: float, seg: int = 12) -> void:
 	_cyl(pos + Vector3(0, h * 0.5, 0), r, h, m_wall, true, seg)
 	_box(pos + Vector3(0, 0.12, 0), Vector3(r * 3.0, 0.24, r * 3.0), m_prop, false)
@@ -684,6 +816,7 @@ func _arcade(side: float) -> void:
 		_cyl(Vector3(inner_x, 2.5, z), 0.44, 5.0, m_wall, true, 10)
 		_box(Vector3(inner_x, 0.22, z), Vector3(1.2, 0.44, 1.2), m_prop, false)
 		_box(Vector3(inner_x, 4.85, z), Vector3(1.1, 0.3, 1.1), m_prop, false)
+		_bracket(Vector3(inner_x, 4.82, z), side)
 	for i in range(bays):
 		var za: float = z0 + spacing * (float(i) + 0.5)
 		var hw: float = spacing * 0.5 - 0.44
@@ -1002,13 +1135,22 @@ func _props() -> void:
 	_puddles()
 	_wall_moss()
 
-	# drums by the gate, a cart, pots: the fort is inhabited, not a diagram
+	# barrels by the gate and the arcade: the fort is inhabited, not a diagram
 	for i in range(3):
-		_cyl(Vector3(-7.0 + float(i) * 1.05, 0.42, 4.0 + float(i % 2) * 0.7),
-			0.42 - float(i) * 0.05, 0.84, m_wood, true, 14)
-	_box(Vector3(8.5, 0.62, 5.2), Vector3(2.6, 0.22, 1.3), m_wood, true, Vector3(0, 22, 4))
-	_cyl(Vector3(7.4, 0.55, 5.8), 0.55, 0.16, m_wood, true, 16)
-	_cyl(Vector3(9.7, 0.52, 4.6), 0.55, 0.16, m_wood, true, 16)
+		_barrel(Vector3(-7.0 + float(i) * 1.05, 0.0, 4.0 + float(i % 2) * 0.7),
+			0.36, 0.90, float(i) * 31.0)
+	_barrel(Vector3(72.0, 0.0, -52.4), 0.40, 1.00, 12.0)
+	_barrel(Vector3(72.6, 0.0, -54.0), 0.34, 0.86, 63.0)
+	_barrel(Vector3(-71.8, 0.0, -77.0), 0.38, 0.94, 24.0)
+	# a bullock cart, and two spare wheels leaning on the stone
+	_cart(Vector3(8.9, 0.0, 5.4), 22.0)
+	_wheel(Vector3(8.2, 0.77, 2.9), 0.77, 98.0, 11.0)
+	_wheel(Vector3(70.2, 0.73, -60.0), 0.73, 86.0, -12.0)
+	# stone planters flanking the inner gate
+	for px in [-12.0, 12.0]:
+		_planter(Vector3(px, 0.0, -36.6), 1.15)
+	_planter(Vector3(-19.0, 0.0, -47.5), 1.05)
+	_planter(Vector3(19.0, 0.0, -49.0), 1.05)
 	# benches along the arcade
 	for i in range(4):
 		var z: float = -48.0 - float(i) * 11.0

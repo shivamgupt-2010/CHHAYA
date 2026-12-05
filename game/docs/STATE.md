@@ -70,6 +70,11 @@ then imported with mipmaps.
 - **Atmosphere.** `wada_day` now runs 5.3 sun energy, sky-blue ambient, much
   thinner fog, lower aerial perspective and a sun-tinted glow threshold, so the
   court reads clear instead of milky.
+- **Reference furniture.** A spoked bullock cart (torus rims, eight spokes,
+  iron hub) stands by the gate, spare wheels lean on the stone, coopered
+  barrels sit by the gate and under the arcades, and basalt planters full of
+  weeds flank the inner gate. Dark carved teak corbels now bracket every arcade
+  bay. All of it batches into the existing wood/iron/stone draws.
 
 ## Story and scope
 
