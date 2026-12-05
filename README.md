@@ -16,7 +16,7 @@ assets.
 
 ```
 game/          the Godot project (open this folder in Godot)
-  scripts/     World.gd, Player.gd, Body.gd, Weather.gd, Tex.gd, Capture.gd
+  scripts/     World.gd, Player.gd, Body.gd, Weather.gd, Tex.gd, Main.gd
   shaders/     post FX and the leaf-card shader
   textures/    generated PBR maps and the equirectangular sky panoramas
   docs/        design and production notes
@@ -45,13 +45,6 @@ python3 tools/gen_sky.py game/textures          # all four skies
 SKY_ONLY=day python3 tools/gen_sky.py game/textures
 python3 tools/check_gd.py game
 ```
-
-## Capture harness
-
-`game/scripts/Capture.gd` is a development-only harness. Create an empty file
-`game/.capture`, run the game, and it teleports through a fixed set of poses,
-writes `game/shots/NN_name.png` plus a performance line for each, runs a
-collision drop-test, then quits. Delete `game/.capture` for normal play.
 
 ## Notes
 

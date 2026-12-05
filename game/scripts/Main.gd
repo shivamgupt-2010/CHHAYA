@@ -4,19 +4,15 @@ extends Node3D
 const WORLD_SCRIPT := preload("res://scripts/World.gd")
 const PLAYER := preload("res://Player.tscn")
 const POSTFX := preload("res://shaders/postfx.gdshader")
-const CAPTURE := preload("res://scripts/Capture.gd")
 
 var is_mobile := false
 var hud: Label
 var fade_rect: ColorRect
 var post: ShaderMaterial
-var capture_mode := false
 
 
 func _ready() -> void:
 	is_mobile = OS.has_feature("mobile")
-	# create res://.capture to run the screenshot/perf harness instead of playing
-	capture_mode = FileAccess.file_exists("res://.capture")
 	_input_map()
 
 	var world: Node3D = WORLD_SCRIPT.new()
@@ -31,11 +27,6 @@ func _ready() -> void:
 
 	_quality()
 	_post()
-
-	if capture_mode:
-		var cap := CAPTURE.new()
-		cap.player = p as Node3D
-		add_child(cap)
 
 
 func _input_map() -> void:
@@ -114,11 +105,8 @@ func _post() -> void:
 	hud.text = ""
 	fade_layer.add_child(hud)
 
-	if capture_mode:
-		fade_rect.color = Color(0, 0, 0, 0)
-	else:
-		var tw := create_tween()
-		tw.tween_property(fade_rect, "color:a", 0.0, 3.2).set_trans(Tween.TRANS_SINE)
+	var tw := create_tween()
+	tw.tween_property(fade_rect, "color:a", 0.0, 3.2).set_trans(Tween.TRANS_SINE)
 
 
 func _process(delta: float) -> void:
