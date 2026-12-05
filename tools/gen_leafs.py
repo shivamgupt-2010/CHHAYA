@@ -63,8 +63,8 @@ def leaf_sprite(size, angle, length, width, tone, rng):
     a = np.maximum(a, stem.astype(np.float32))
 
     # leaf colour: mid green, lighter at the margin, darker along the midrib
-    base = np.array([0.092, 0.132, 0.043])
-    lit = np.array([0.215, 0.285, 0.095])
+    base = np.array([0.108, 0.152, 0.050])
+    lit = np.array([0.245, 0.330, 0.112])
     col = base + (lit - base) * (0.28 + 0.58 * np.clip(u, 0, 1))[..., None]
     col *= tone
     mid = np.exp(-(np.abs(v) / 0.070) ** 2)
@@ -83,7 +83,7 @@ def leaf_sprite(size, angle, length, width, tone, rng):
     return spr, n
 
 
-def twig(cv, x0, y0, x1, y1, r0, r1, steps=9, col=(0.115, 0.085, 0.050)):
+def twig(cv, x0, y0, x1, y1, r0, r1, steps=9, col=(0.140, 0.100, 0.058)):
     for i in range(steps):
         t0 = i / steps
         t = (i + 1) / steps
