@@ -69,3 +69,19 @@ Nothing in this list touches the existing courtyard geometry, materials or light
 - The north court should be **colder and emptier** than the main courtyard. Same
   stone, no torches, lower fog. The player should feel the fort getting older as
   they walk in.
+
+## Build status
+
+| Zone | Status |
+|---|---|
+| A. Bazaar street | **blocked out** — frontages, awnings, torana, trees, city beyond |
+| B. Main courtyard | built (foundation) |
+| C. Diwan-e-Aam | built; north door cut through the back wall |
+| D. North court | **blocked out** — neck, arcade, kitchen, stores, tank, stair mouth |
+| E. East wing interior | facade only |
+| F. West wing interior | facade only |
+| G. Four bastions | gate bastions only, no interiors |
+| H. Well shaft + channels | stair mouth only, no descent |
+
+The route now runs street → gate → courtyard → hall → neck → north court in one
+continuous walk. Bastion and wing interiors are next, then the shafts.
