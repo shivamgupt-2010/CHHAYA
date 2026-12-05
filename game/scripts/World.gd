@@ -416,7 +416,9 @@ func _wheel(center: Vector3, r: float, yaw: float, lean: float = 0.0,
 	var m: Material = m_wood if mat == null else mat
 	var pivot := Node3D.new()
 	pivot.position = center
-	pivot.rotation_degrees = Vector3(0.0, yaw, lean)
+	# YXZ Euler: lean about the wheel's own horizontal axis first, then yaw the
+	# whole wheel into place, so a spare wheel genuinely leans on the stone.
+	pivot.rotation_degrees = Vector3(lean, yaw, 0.0)
 	add_child(pivot)
 
 	var rim := MeshInstance3D.new()
