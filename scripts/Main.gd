@@ -32,7 +32,7 @@ func _ready() -> void:
 
 	if capture_mode:
 		var cap := CAPTURE.new()
-		cap.player = p
+		cap.player = p as Node3D
 		add_child(cap)
 
 

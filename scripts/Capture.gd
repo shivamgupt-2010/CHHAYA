@@ -57,13 +57,16 @@ func _ready() -> void:
 func _shoot(p: Dictionary, idx: int) -> void:
 	var yaw_node: Node3D = player.get("yaw") as Node3D
 	var pitch_node: Node3D = player.get("pitch") as Node3D
+	var yaw_deg: float = float(p["yaw"])
+	var pitch_deg: float = float(p["pitch"])
+	var pos: Vector3 = p["pos"]
 	if yaw_node != null:
-		yaw_node.rotation.y = deg_to_rad(float(p["yaw"]))
+		yaw_node.rotation.y = deg_to_rad(yaw_deg)
 	if pitch_node != null:
-		pitch_node.rotation.x = deg_to_rad(float(p["pitch"]))
+		pitch_node.rotation.x = deg_to_rad(pitch_deg)
 
 	player.set("velocity", Vector3.ZERO)
-	player.position = p["pos"]
+	player.position = pos
 
 	# shadows, glow and the torch need a moment to catch up with the teleport
 	for i in range(SETTLE_FRAMES):
