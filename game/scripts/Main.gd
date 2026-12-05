@@ -53,11 +53,16 @@ func _add(action: String, keys: Array) -> void:
 
 func _quality() -> void:
 	var vp := get_viewport()
+	# 0.66 upscaled to a 1080p phone screen turns every distant joint and leaf
+	# into mush. 0.82 is the quality/heat compromise; mip bias and 8x
+	# anisotropy put the tooth back into the stone beyond the middle distance.
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-	vp.scaling_3d_scale = 0.66 if is_mobile else 1.0
+	vp.scaling_3d_scale = 0.82 if is_mobile else 1.0
 	vp.msaa_3d = Viewport.MSAA_DISABLED
-	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if is_mobile else Viewport.SCREEN_SPACE_AA_FXAA
 	vp.use_taa = false
+	vp.texture_mipmap_bias = -0.25
+	vp.set("anisotropic_filtering_level", 3)
 
 	if is_mobile:
 		RenderingServer.directional_shadow_atlas_set_size(2048, true)
@@ -76,9 +81,13 @@ func _post() -> void:
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	post = ShaderMaterial.new()
 	post.shader = POSTFX
-	post.set_shader_parameter("grain_amount", 0.05 if is_mobile else 0.035)
-	post.set_shader_parameter("aberration", 0.0012 if is_mobile else 0.0008)
-	post.set_shader_parameter("vignette_amount", 0.62)
+	# less grain, less fringe, less vignette: the old values read as a soft,
+	# dirty lens on a phone instead of as air
+	post.set_shader_parameter("grain_amount", 0.018 if is_mobile else 0.026)
+	post.set_shader_parameter("aberration", 0.0005 if is_mobile else 0.0006)
+	post.set_shader_parameter("vignette_amount", 0.45)
+	post.set_shader_parameter("grade_saturation", 1.10)
+	post.set_shader_parameter("grade_contrast", 1.02)
 	rect.material = post
 	layer.add_child(rect)
 

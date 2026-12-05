@@ -52,11 +52,11 @@ const WET := {
 	"wada_day": {
 		"sky": "day", "sky_energy": 1.0,
 		"elev": 50.0, "yaw": 60.0, "shadows": true,
-		"sun_col": Color(1.0, 0.970, 0.930), "sun_energy": 5.30,
-		"moon_energy": 0.28,
-		"ambient_col": Color(0.44, 0.52, 0.66), "ambient_energy": 2.35,
-		"fog_col": Color(0.66, 0.74, 0.86), "fog_density": 0.0007, "fog_height": 14.0,
-		"exposure": 1.02, "contrast": 1.06, "saturation": 1.08,
+		"sun_col": Color(1.0, 0.955, 0.895), "sun_energy": 3.05,
+		"moon_energy": 0.22,
+		"ambient_col": Color(0.46, 0.56, 0.72), "ambient_energy": 1.15,
+		"fog_col": Color(0.64, 0.73, 0.88), "fog_density": 0.00055, "fog_height": 14.0,
+		"exposure": 1.06, "contrast": 1.02, "saturation": 1.18,
 		"wet": 0.10, "dust": 0.25, "mist": 0.0, "wind": 0.15,
 	},
 	"wada_golden": {

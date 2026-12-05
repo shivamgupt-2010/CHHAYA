@@ -195,7 +195,7 @@ func _materials() -> void:
 
 	m_soil = _mk(pl, Color(0.26, 0.20, 0.13), 0.98, true, 0.9)
 	m_grass = StandardMaterial3D.new()
-	m_grass.albedo_color = Color(0.150, 0.175, 0.080)
+	m_grass.albedo_color = Color(0.205, 0.255, 0.105)
 	m_grass.roughness = 1.0
 	m_grass.cull_mode = BaseMaterial3D.CULL_DISABLED
 
@@ -233,28 +233,28 @@ func _environment() -> void:
 	env.sky = sky
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.44, 0.52, 0.66)
-	env.ambient_light_energy = 2.35
+	env.ambient_light_color = Color(0.46, 0.56, 0.72)
+	env.ambient_light_energy = 1.15
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.0
-	env.tonemap_white = 5.2
+	env.tonemap_exposure = 1.06
+	env.tonemap_white = 2.2
 
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.66, 0.74, 0.86)
-	env.fog_light_energy = 0.65
-	env.fog_density = 0.0007
-	env.fog_sky_affect = 0.10
-	env.fog_aerial_perspective = 0.12
+	env.fog_light_color = Color(0.64, 0.73, 0.88)
+	env.fog_light_energy = 0.55
+	env.fog_density = 0.00055
+	env.fog_sky_affect = 0.08
+	env.fog_aerial_perspective = 0.06
 
 	env.glow_enabled = true
-	env.glow_intensity = 0.18
-	env.glow_bloom = 0.02
-	env.glow_hdr_threshold = 1.05
+	env.glow_intensity = 0.10
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.75
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.10
-	env.adjustment_saturation = 1.04
+	env.adjustment_contrast = 1.02
+	env.adjustment_saturation = 1.18
 	env.adjustment_brightness = 1.0
 
 	var we := WorldEnvironment.new()
@@ -263,10 +263,10 @@ func _environment() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50.0, 60.0, 0.0)
-	sun.light_color = Color(1.0, 0.970, 0.930)
-	sun.light_energy = 5.30
+	sun.light_color = Color(1.0, 0.955, 0.895)
+	sun.light_energy = 3.05
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 130.0
+	sun.directional_shadow_max_distance = 145.0
 	sun.shadow_bias = 0.04
 	sun.shadow_normal_bias = 1.4
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -276,7 +276,7 @@ func _environment() -> void:
 	var moon := DirectionalLight3D.new()
 	moon.rotation_degrees = Vector3(-38, 42, 0)
 	moon.light_color = Color(0.52, 0.62, 0.92)
-	moon.light_energy = 0.42
+	moon.light_energy = 0.22
 	moon.shadow_enabled = false
 	moonlight = moon
 	add_child(moon)
@@ -288,8 +288,8 @@ func _environment() -> void:
 	# from the west, so the east range's colonnade gets modelling light instead
 	# of reading as one flat shadowed wall
 	fill.rotation_degrees = Vector3(-30.0, -128.0, 0.0)
-	fill.light_color = Color(0.86, 0.86, 0.84)
-	fill.light_energy = 0.50
+	fill.light_color = Color(0.82, 0.86, 0.92)
+	fill.light_energy = 0.38
 	fill.shadow_enabled = false
 	fill_light = fill
 	add_child(fill)

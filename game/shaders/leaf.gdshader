@@ -29,11 +29,13 @@ void vertex() {
 
 void fragment() {
 	vec4 c = texture(albedo_tex, UV);
-	ALBEDO = c.rgb * COLOR.rgb;
+	// a touch more green in the mix: the cards are dark by design, and a
+	// neutral tint leaves the canopies reading as grey masses in flat daylight
+	ALBEDO = c.rgb * COLOR.rgb * vec3(1.01, 1.07, 0.90);
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = scissor;
 	ROUGHNESS = 0.88;
 	SPECULAR = 0.12;
 	// a little light through the thin leaf, warm and green
-	BACKLIGHT = vec3(0.075, 0.105, 0.030);
+	BACKLIGHT = vec3(0.110, 0.160, 0.052);
 }
