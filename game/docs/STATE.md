@@ -70,6 +70,12 @@ then imported with mipmaps.
 - **Atmosphere.** `wada_day` now runs 5.3 sun energy, sky-blue ambient, much
   thinner fog, lower aerial perspective and a sun-tinted glow threshold, so the
   court reads clear instead of milky.
+- **Colour and distance (day 4, feedback pass).** The day preset was pushing a
+  5.3 sun into ACES; bright stone and foliage were being desaturated toward
+  white. Sun 3.05, ambient 1.15, exposure 1.06, contrast 1.02, saturation 1.18,
+  glow threshold 1.75. Mobile 3D scale raised 0.66 -> 0.82, FXAA off, mip bias
+  -0.25, 8x anisotropy, and the grain/fringe/vignette reduced. Leaf spray
+  palette lifted to the grass card's range.
 - **Reference furniture.** A spoked bullock cart (torus rims, eight spokes,
   iron hub) stands by the gate, spare wheels lean on the stone, coopered
   barrels sit by the gate and under the arcades, and basalt planters full of
