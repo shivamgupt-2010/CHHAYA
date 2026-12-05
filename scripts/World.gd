@@ -337,10 +337,12 @@ func _gatehouse() -> void:
 func _hall() -> void:
 	# plinth
 	_box(Vector3(0, 0.6, -14), Vector3(36, 1.2, 22), m_wall)
-	# steps up the front
-	for i in range(4):
-		_box(Vector3(0, 0.15 + float(i) * 0.26, -2.55 - float(i) * 0.55), Vector3(12.0, 0.26, 0.6), m_floor, false)
-	_box(Vector3(0, 1.22, -2.6), Vector3(12.0, 0.10, 0.8), m_prop, false)
+	# steps up the front — solid, because the player has to climb them
+	for i in range(5):
+		var h: float = 0.24 * float(i + 1)
+		var zs: float = -2.90 + float(4 - i) * 0.50
+		_box(Vector3(0.0, h * 0.5, zs), Vector3(12.0, h, 0.50), m_floor, true)
+	_box(Vector3(0.0, 1.14, -2.6), Vector3(12.0, 0.08, 0.8), m_prop, false)
 
 	# back and side walls — the back wall is cut by the door into the north court
 	_box(Vector3(-9.8, 4.9, -25.0), Vector3(16.4, 8.6, 0.9), m_plaster)
@@ -513,7 +515,10 @@ func _north_court() -> void:
 	_box(Vector3(-5.4, 2.2, -29.0), Vector3(0.8, 4.4, 8.0), m_plaster)
 	_box(Vector3(5.4, 2.2, -29.0), Vector3(0.8, 4.4, 8.0), m_plaster)
 	_box(Vector3(0.0, 4.0, -29.0), Vector3(11.6, 0.8, 8.0), m_wood, false)
-	_box(Vector3(0.0, 0.07, -25.2), Vector3(9.0, 0.14, 0.7), m_prop, false)
+	# four steps down out of the hall
+	for i in range(4):
+		var sh: float = 1.20 - 0.28 * float(i + 1)
+		_box(Vector3(0.0, sh * 0.5, -25.65 - float(i) * 0.55), Vector3(9.0, sh, 0.55), m_prop, true)
 	# service mass either side of the neck, so behind the hall is solid, not a seam
 	_box(Vector3(-15.2, 2.2, -29.0), Vector3(19.6, 4.4, 8.0), m_plaster)
 	_box(Vector3(15.2, 2.2, -29.0), Vector3(19.6, 4.4, 8.0), m_plaster)
@@ -571,7 +576,7 @@ func _gallery() -> void:
 		_box(Vector3(11.7, 4.42, -0.5 + float(i) * 2.4), Vector3(0.75, 0.30, 0.9), m_prop, false)
 	# stairs down to the courtyard
 	for i in range(10):
-		_box(Vector3(14.0, 0.16 + float(i) * 0.30, 17.4 + float(i) * 0.62), Vector3(5.0, 0.30, 0.62), m_wall, false)
+		_box(Vector3(14.0, 0.16 + float(i) * 0.30, 23.3 - float(i) * 0.62), Vector3(5.0, 0.30, 0.62), m_wall, true)
 	# lamp at the top of the stairs
 	_wall_torch(Vector3(12.2, 5.0, 16.2), Vector3(0, -90, 0), false)
 

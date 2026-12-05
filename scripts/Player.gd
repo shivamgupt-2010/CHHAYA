@@ -186,6 +186,30 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ------------------------------------------------------------------ loop
 
+const STEP_HEIGHT := 0.42
+const STEP_PROBE := 0.26
+
+
+func _try_step() -> void:
+	# CharacterBody3D has no stair climbing of its own. Without this the hall
+	# plinth, the gate threshold and every doorway become invisible walls.
+	if not is_on_floor():
+		return
+	var push := Vector3(velocity.x, 0.0, velocity.z)
+	if push.length() < 0.35:
+		return
+	var dir: Vector3 = push.normalized()
+	if not test_move(global_transform, dir * STEP_PROBE):
+		return
+	var lift := Vector3(0.0, STEP_HEIGHT, 0.0)
+	if test_move(global_transform, lift):
+		return
+	var lifted := global_transform.translated(lift)
+	if test_move(lifted, dir * (STEP_PROBE + 0.10)):
+		return
+	global_position += lift + dir * (STEP_PROBE + 0.06)
+
+
 func _physics_process(delta: float) -> void:
 	var dir: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if joy_vec.length() > 0.14:
@@ -216,6 +240,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_V
 
 	move_and_slide()
+	_try_step()
 
 	crouch_k = move_toward(crouch_k, 1.0 if crouching else 0.0, delta * 7.0)
 	pitch.position.y = EYE - crouch_k * 0.40
