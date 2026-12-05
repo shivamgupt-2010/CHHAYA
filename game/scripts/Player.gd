@@ -32,7 +32,11 @@ var joy_vec := Vector2.ZERO
 var joy_base: Panel
 var joy_knob: Panel
 var look_id := -1
-var torch_on := true
+var torch_on := false
+# If anything ever does open a hole in the level, the player is put back on the
+# gate approach instead of falling forever. Cheap insurance, invisible in play.
+var respawn_point := Vector3(0.0, 0.45, 27.0)
+const FALL_LIMIT := -18.0
 
 
 func _ready() -> void:
@@ -57,6 +61,7 @@ func _build_rig() -> void:
 	body = BODY_SCRIPT.new()
 	body.name = "Body"
 	yaw.add_child(body)
+	body.call("set_torch", torch_on)
 
 	pitch = Node3D.new()
 	pitch.position = Vector3(0, EYE, EYE_Z)
@@ -74,7 +79,7 @@ func _build_rig() -> void:
 	var fill := OmniLight3D.new()
 	fill.position = Vector3(0.06, -0.20, -0.50)
 	fill.light_color = Color(0.80, 0.84, 0.95)
-	fill.light_energy = 0.70
+	fill.light_energy = 0.42
 	fill.omni_range = 2.4
 	fill.omni_attenuation = 2.0
 	fill.light_cull_mask = 4
@@ -240,6 +245,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_V
 
 	move_and_slide()
+	if global_position.y < FALL_LIMIT:
+		global_position = respawn_point
+		velocity = Vector3.ZERO
 	_try_step()
 
 	crouch_k = move_toward(crouch_k, 1.0 if crouching else 0.0, delta * 7.0)

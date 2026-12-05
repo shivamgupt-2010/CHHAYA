@@ -26,6 +26,9 @@ var knee_r: Node3D
 var torch_light: SpotLight3D
 var torch_glow: OmniLight3D
 var torch_flame: MeshInstance3D
+var torch_flame_root: Node3D
+var torch_root: Node3D
+var hand_r: Node3D
 
 var phase := 0.0
 var amp := 0.0
@@ -71,16 +74,16 @@ func _materials() -> void:
 	var metal_d: Dictionary = TEX.iron()
 
 	skin = StandardMaterial3D.new()
-	skin.albedo_color = Color(0.40, 0.29, 0.22)
-	skin.roughness = 0.78
+	skin.albedo_color = Color(0.415, 0.285, 0.215)
+	skin.roughness = 0.72
 	skin.rim_enabled = true
 	skin.rim = 0.25
 
-	shirt = _matset(cloth_d, Color(0.225, 0.230, 0.215), 0.92, 6.0)
-	jeans = _matset(jeans_d, Color(0.085, 0.095, 0.115), 0.90, 5.0)
-	shoe = _matset(jeans_d, Color(0.045, 0.042, 0.040), 0.72, 4.0)
-	nylon = _matset(cloth_d, Color(0.055, 0.060, 0.062), 0.85, 8.0)
-	leather = _matset(leather_d, Color(0.115, 0.080, 0.055), 0.55, 4.0)
+	shirt = _matset(cloth_d, Color(0.278, 0.286, 0.262), 0.92, 6.0)
+	jeans = _matset(jeans_d, Color(0.160, 0.175, 0.205), 0.90, 5.0)
+	shoe = _matset(jeans_d, Color(0.075, 0.070, 0.066), 0.66, 4.0)
+	nylon = _matset(cloth_d, Color(0.110, 0.115, 0.120), 0.85, 8.0)
+	leather = _matset(leather_d, Color(0.235, 0.168, 0.115), 0.58, 4.0)
 	metal = _matset(metal_d, Color(0.30, 0.30, 0.32), 0.35, 4.0)
 
 	hair = StandardMaterial3D.new()
@@ -92,9 +95,9 @@ func _materials() -> void:
 	flame_mat.albedo_color = Color(1.0, 0.62, 0.24)
 	flame_mat.emission_enabled = true
 	flame_mat.emission = Color(1.0, 0.55, 0.16)
-	flame_mat.emission_energy_multiplier = 3.2
+	flame_mat.emission_energy_multiplier = 1.1
 	flame_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	flame_mat.albedo_color.a = 0.85
+	flame_mat.albedo_color.a = 0.80
 
 
 # ------------------------------------------------------------------ helpers
@@ -215,39 +218,44 @@ func _build() -> void:
 	_mi(elbow_r, _sph(0.052), skin, Vector3.ZERO)
 	_mi(elbow_r, _cyl(0.056, 0.053, 0.05), shirt, Vector3(0, -0.028, 0))
 	_limb(elbow_r, 0.245, 0.044, 0.033, skin)
-	_hand(elbow_r, Vector3(0, -0.245, 0), true)
+	hand_r = _hand(elbow_r, Vector3(0, -0.245, 0), true)
 
 	# watch on the left wrist
 	_mi(elbow_l, _cyl(0.050, 0.050, 0.022), metal, Vector3(0, -0.188, 0), Vector3.ZERO, Vector3(1.0, 1.0, 0.85))
 
-	# ---- torch, gripped in the right hand, extending along the forearm
-	# (the elbow's -Y is the forearm direction, so the torch continues out of the fist)
-	_mi(elbow_r, _cyl(0.024, 0.021, 0.26), leather, Vector3(0, -0.330, 0))
-	_mi(elbow_r, _cyl(0.030, 0.030, 0.035), metal, Vector3(0, -0.462, 0))
-	_mi(elbow_r, _cyl(0.016, 0.020, 0.06), leather, Vector3(0, -0.418, 0))
-	torch_flame = _mi(elbow_r, _sph(0.030), flame_mat, Vector3(0, -0.492, 0), Vector3.ZERO, Vector3(0.85, 0.85, 1.9))
+	# ---- torch. It hangs from the hand but stays upright: parenting it to the
+	# forearm made it point straight at the camera whenever the elbow bent.
+	torch_root = Node3D.new()
+	add_child(torch_root)
+	_mi(torch_root, _cyl(0.021, 0.024, 0.30), leather, Vector3(0, 0.13, 0))
+	_mi(torch_root, _cyl(0.030, 0.030, 0.032), leather, Vector3(0, 0.292, 0))
+	_mi(torch_root, _cyl(0.027, 0.022, 0.05), leather, Vector3(0, -0.015, 0))
+	torch_flame_root = Node3D.new()
+	torch_root.add_child(torch_flame_root)
+	torch_flame = _mi(torch_flame_root, _sph(0.020), flame_mat, Vector3(0, 0.335, 0), Vector3.ZERO, Vector3(0.75, 0.75, 1.75))
+	_mi(torch_flame_root, _sph(0.015), flame_mat, Vector3(0, 0.360, 0), Vector3.ZERO, Vector3(0.70, 1.30, 0.70))
 
 	torch_light = SpotLight3D.new()
-	torch_light.position = Vector3(0, -0.503, 0)
-	# a spot looks down its local -Z; rotate -90 on X so it shines along the arm's -Y
-	torch_light.rotation_degrees = Vector3(-90, 0, 0)
+	torch_light.position = Vector3(0, 0.35, 0)
+	# shine down the path ahead, not into the player's face
+	torch_light.rotation_degrees = Vector3(-62, 0, 0)
 	torch_light.light_color = Color(1.0, 0.86, 0.66)
 	torch_light.light_energy = 2.6
 	torch_light.spot_range = 26.0
-	torch_light.spot_angle = 35.0
+	torch_light.spot_angle = 38.0
 	torch_light.spot_angle_attenuation = 0.55
 	torch_light.spot_attenuation = 1.15
 	torch_light.shadow_enabled = true
 	torch_light.shadow_bias = 0.03
 	torch_light.shadow_normal_bias = 1.4
-	elbow_r.add_child(torch_light)
+	torch_root.add_child(torch_light)
 
 	torch_glow = OmniLight3D.new()
-	torch_glow.position = Vector3(0, -0.478, 0)
+	torch_glow.position = Vector3(0, 0.34, 0)
 	torch_glow.light_color = Color(1.0, 0.65, 0.32)
 	torch_glow.light_energy = 0.55
-	torch_glow.omni_range = 2.2
-	elbow_r.add_child(torch_glow)
+	torch_glow.omni_range = 2.6
+	torch_root.add_child(torch_glow)
 
 	# ---- legs
 	thigh_l = _pivot(hips, Vector3(-0.105, -0.02, 0))
@@ -318,9 +326,9 @@ func animate(dt: float, hspeed: float, crouch: float, pitch: float) -> void:
 	knee_r.rotation.x = maxf(0.0, c) * 0.98 * clampf(amp, 0.0, 1.0) + crouch * 1.30
 
 	# right arm carries the torch; it follows the head a little
-	shoulder_r.rotation.x = 0.75 + pitch * 0.34 - s * 0.02 * gait
-	shoulder_r.rotation.z = 0.50
-	elbow_r.rotation.x = 0.95 - pitch * 0.18
+	shoulder_r.rotation.x = 0.30 + pitch * 0.22 - s * 0.02 * gait
+	shoulder_r.rotation.z = 0.40
+	elbow_r.rotation.x = 1.42 - pitch * 0.10
 	elbow_r.rotation.y = 0.0
 
 	# left arm swings, and reaches forward when looking down
@@ -334,6 +342,10 @@ func animate(dt: float, hspeed: float, crouch: float, pitch: float) -> void:
 	chest.scale = Vector3(1.0 + br * 0.006, 1.0 + br * 0.011, 1.0 + br * 0.004)
 	chest.position.x = sin(t * 0.7) * 0.004
 
+	# the torch rides with the fist but is never rotated by the arm
+	if torch_root != null and hand_r != null:
+		torch_root.position = to_local(hand_r.global_position) + Vector3(0.0, -0.055, 0.0)
+
 	# head bobs against the camera so the neck never feels welded
 	neck.rotation.x = -pitch * 0.18 + c * 0.012 * gait
 
@@ -344,10 +356,12 @@ func _process(delta: float) -> void:
 	var flick: float = sin(t * 12.7) * 0.05 + sin(t * 27.3 + 1.7) * 0.03 + sin(t * 5.1) * 0.02
 	torch_light.light_energy = (2.6 + flick * 2.6) if lit else 0.0
 	torch_glow.light_energy = (0.55 + flick * 0.6) if lit else 0.0
-	torch_flame.visible = lit
+	torch_flame_root.visible = lit
 	if lit:
 		torch_flame.scale = Vector3(0.85, 0.85 + sin(t * 9.0) * 0.05, 1.7 + sin(t * 7.0) * 0.12)
 
 
 func set_torch(on: bool) -> void:
 	lit = on
+	if torch_flame_root != null:
+		torch_flame_root.visible = on

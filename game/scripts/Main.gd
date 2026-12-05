@@ -24,7 +24,9 @@ func _ready() -> void:
 	add_child(world)
 
 	var p := PLAYER.instantiate()
-	p.position = Vector3(0.0, 0.35, 21.0)
+	var sp: Vector3 = world.get("spawn_point")
+	p.position = sp
+	p.set("respawn_point", sp)
 	add_child(p)
 
 	_quality()
@@ -61,7 +63,7 @@ func _add(action: String, keys: Array) -> void:
 func _quality() -> void:
 	var vp := get_viewport()
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-	vp.scaling_3d_scale = 0.72 if is_mobile else 1.0
+	vp.scaling_3d_scale = 0.66 if is_mobile else 1.0
 	vp.msaa_3d = Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
 	vp.use_taa = false

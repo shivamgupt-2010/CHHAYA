@@ -163,8 +163,10 @@ closest to those images.
 The current golden-hour target is wrong in three ways, all fixable:
 
 1. The sun is at **38° elevation** (`rotation_degrees = Vector3(-52, -62, 0)`). Golden
-   hour is **8–10°**, i.e. `rotation.x ≈ -82`. That single number is the difference
-   between "afternoon" and the reference gate.
+   hour is **8–10°**. In Godot a DirectionalLight3D points down its local **-Z**, so
+   `rotation.x = -90` is the sun straight overhead and the elevation is `-rotation.x`:
+   8–10° is `rotation.x ≈ -9`. That single number is the difference between
+   "afternoon" and the reference gate.
 2. The stone is dry. Add a `wetness` parameter that darkens albedo ~35%, drops
    roughness to ~0.25 and adds a puddle mask to the floor material.
 3. Ambient is too high and too blue, which flattens the walls. Halve it and let the

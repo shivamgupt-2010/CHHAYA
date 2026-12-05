@@ -1,6 +1,15 @@
-.godot/
-shots/
-.capture
-*.tmp
-*.log
+# Godot import/export caches
+game/.godot/
+game/.import/
+
+# Dev-only capture harness output and switch
+game/shots/
+game/.capture
+
+# OS noise
 .DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc

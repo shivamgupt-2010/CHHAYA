@@ -16,29 +16,32 @@ var player: Node3D
 # Pose list. pos is the feet position, yaw/pitch in degrees.
 # yaw 0 looks down -Z (into the fort from the gate), yaw 180 looks back at the gate.
 const POSES: Array = [
-	{"name": "01_street", "pos": Vector3(0.0, 0.45, 84.0), "yaw": 0.0, "pitch": 3.0},
-	{"name": "02_gateway", "pos": Vector3(0.0, 0.45, 41.0), "yaw": 0.0, "pitch": 5.0},
-	{"name": "03_spawn", "pos": Vector3(0.0, 0.45, 21.0), "yaw": 0.0, "pitch": -1.0},
-	{"name": "04_courtyard", "pos": Vector3(0.0, 0.45, 2.0), "yaw": 0.0, "pitch": 4.0},
-	{"name": "05_hall", "pos": Vector3(0.0, 0.45, -7.0), "yaw": 0.0, "pitch": 3.0},
-	{"name": "06_hall_back", "pos": Vector3(0.0, 0.45, -16.0), "yaw": 180.0, "pitch": 0.0},
-	{"name": "07_wing", "pos": Vector3(13.0, 0.45, 2.0), "yaw": 90.0, "pitch": 0.0},
-	{"name": "08_neck", "pos": Vector3(0.0, 0.45, -27.0), "yaw": 0.0, "pitch": 0.0},
-	{"name": "09_north", "pos": Vector3(0.0, 0.45, -40.0), "yaw": 0.0, "pitch": 2.0},
-	{"name": "10_body", "pos": Vector3(0.0, 0.45, 14.0), "yaw": 0.0, "pitch": -38.0},
+	{"name": "01_gate", "pos": Vector3(0.0, 0.30, 30.0), "yaw": 0.0, "pitch": 2.0},
+	{"name": "02_gate_up", "pos": Vector3(0.0, 0.30, 9.5), "yaw": 0.0, "pitch": 15.0},
+	{"name": "03_passage", "pos": Vector3(0.0, 0.02, -4.0), "yaw": 0.0, "pitch": 0.0},
+	{"name": "04_forecourt", "pos": Vector3(0.0, 0.02, -22.0), "yaw": 0.0, "pitch": 2.0},
+	{"name": "05_inner_gate", "pos": Vector3(0.0, 0.02, -33.0), "yaw": 0.0, "pitch": 4.0},
+	{"name": "06_court", "pos": Vector3(0.0, 0.02, -50.0), "yaw": 38.0, "pitch": 0.0},
+	{"name": "07_diwan", "pos": Vector3(-4.0, 0.02, -56.0), "yaw": 54.0, "pitch": 5.0},
+	{"name": "08_palace", "pos": Vector3(0.0, 0.02, -88.0), "yaw": 0.0, "pitch": 4.0},
+	{"name": "09_arcade", "pos": Vector3(50.0, 0.02, -70.0), "yaw": -80.0, "pitch": 2.0},
+	{"name": "10_body", "pos": Vector3(0.0, 0.02, -20.0), "yaw": 0.0, "pitch": -55.0},
+	{"name": "11_body_side", "pos": Vector3(0.0, 0.02, -20.0), "yaw": 66.0, "pitch": -18.0},
 ]
 
 const SETTLE_FRAMES := 22
 const SAMPLE_FRAMES := 90
 
 var _lines: Array = []
+var _drop := ""
 
 
 func _ready() -> void:
 	if player == null:
 		return
-	# stop physics so the pose stays exactly where we put it
-	set_physics_process(false)
+	# Stop the player's own physics so every pose sits at exactly the height we
+	# asked for instead of sinking during the settle frames.
+	player.set_physics_process(false)
 	await get_tree().process_frame
 
 	var made: int = DirAccess.make_dir_recursive_absolute("res://shots")
@@ -47,6 +50,22 @@ func _ready() -> void:
 
 	# let the world finish building, textures upload and the fade finish
 	await get_tree().create_timer(2.5).timeout
+
+	# --- drop test: does the floor actually hold the player up? -------------
+	# The whole point of this harness is to catch things a screenshot cannot
+	# show. A missing ground collider looks perfect in a still and ruins the
+	# game in motion, so the first thing each run does is let the player fall
+	# onto the floor at the real spawn and report where it landed.
+	player.position = Vector3(0.0, 2.2, 27.0)
+	player.set("velocity", Vector3.ZERO)
+	player.set_physics_process(true)
+	for i in range(70):
+		await get_tree().physics_frame
+	var rest: Vector3 = player.global_position
+	var on_floor: bool = bool(player.call("is_on_floor"))
+	player.set_physics_process(false)
+	_drop = "drop test: rest_y=%.3f  on_floor=%s  (expected ~0.27)" % [rest.y, on_floor]
+	print("CAPTURE: " + _drop)
 
 	for i in range(POSES.size()):
 		await _shoot(POSES[i], i + 1)
@@ -115,6 +134,8 @@ func _write_perf() -> void:
 		str(get_viewport().get_visible_rect().size),
 		float(get_viewport().scaling_3d_scale),
 	])
+	f.store_line("")
+	f.store_line(_drop)
 	f.store_line("")
 	for l in _lines:
 		f.store_line(String(l))
