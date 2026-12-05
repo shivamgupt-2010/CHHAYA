@@ -50,13 +50,13 @@ const WET := {
 	},
 	# The default: a clear, ordinary afternoon. Everything the player will lose.
 	"wada_day": {
-		"sky": "day", "sky_energy": 1.05,
+		"sky": "day", "sky_energy": 1.0,
 		"elev": 50.0, "yaw": 60.0, "shadows": true,
-		"sun_col": Color(1.0, 0.965, 0.915), "sun_energy": 4.85,
-		"moon_energy": 0.30,
-		"ambient_col": Color(0.42, 0.47, 0.55), "ambient_energy": 3.00,
-		"fog_col": Color(0.66, 0.71, 0.79), "fog_density": 0.0011, "fog_height": 9.0,
-		"exposure": 1.04, "contrast": 1.03, "saturation": 1.04,
+		"sun_col": Color(1.0, 0.970, 0.930), "sun_energy": 5.30,
+		"moon_energy": 0.28,
+		"ambient_col": Color(0.44, 0.52, 0.66), "ambient_energy": 2.35,
+		"fog_col": Color(0.66, 0.74, 0.86), "fog_density": 0.0007, "fog_height": 14.0,
+		"exposure": 1.02, "contrast": 1.06, "saturation": 1.08,
 		"wet": 0.10, "dust": 0.25, "mist": 0.0, "wind": 0.15,
 	},
 	"wada_golden": {

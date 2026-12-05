@@ -22,6 +22,7 @@ game/          the Godot project (open this folder in Godot)
   textures/    generated PBR maps and the equirectangular sky panoramas
   docs/        design and production notes
 tools/         Python generators and the static GDScript checker
+  from_photo.py     the user's basalt photo -> tiled albedo/normal/roughness
   gen_textures.py   stone, plaster, wood, iron, bark, clouds
   gen_sky.py        the four sky panoramas (golden / day / overcast / night)
   gen_leafs.py      alpha-cut leaf sprays and wild grass clumps
@@ -42,6 +43,7 @@ screen is a joystick, right half looks.
 ## Regenerating assets
 
 ```sh
+python3 tools/from_photo.py game/textures
 python3 tools/gen_textures.py game/textures
 python3 tools/gen_leafs.py game/textures
 python3 tools/gen_sky.py game/textures          # all four skies

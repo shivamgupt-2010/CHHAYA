@@ -50,6 +50,7 @@ var m_lamp: StandardMaterial3D
 var m_soil: StandardMaterial3D
 var m_grass: StandardMaterial3D
 var m_water: StandardMaterial3D
+var m_puddle: StandardMaterial3D
 var m_door: StandardMaterial3D
 
 var sky_panorama: PanoramaSkyMaterial
@@ -123,16 +124,21 @@ func _mk(d: Dictionary, col: Color, rough: float, tri: bool, scale: float) -> St
 func _materials() -> void:
 	var sw: Dictionary = TEX.stone_wall()
 	var sf: Dictionary = TEX.stone_floor()
+	var bl: Dictionary = TEX.blocks()
 	var pl: Dictionary = TEX.plaster()
 	var wd: Dictionary = TEX.wood()
 	var ir: Dictionary = TEX.iron()
 
 	# the authored maps cover ~4.5 m at these scales, so courses read at the
 	# right size on an 11 m wall instead of repeating like wallpaper
-	m_wall = _mk(sw, Color(1.0, 1.0, 1.0), 1.0, true, 0.22)
-	m_wall.metallic_specular = 0.14
-	m_floor = _mk(sf, Color(0.80, 0.82, 0.84), 1.0, true, 0.46)
-	m_floor.metallic_specular = 0.22
+	m_wall = _mk(bl, Color(1.0, 1.0, 1.0), 1.0, true, 0.22)
+	m_wall.metallic_specular = 0.20
+	m_wall.normal_scale = 1.15
+	m_floor = _mk(bl, Color(1.0, 1.0, 1.0), 1.0, true, 0.34)
+	m_floor.metallic_specular = 0.45
+	m_floor.normal_scale = 1.25
+	m_floor.roughness = 1.0
+	m_floor.albedo_color = Color(0.92, 0.94, 0.97)
 	m_ground = _mk(sf, Color(0.72, 0.71, 0.66), 1.0, true, 0.16)
 	m_plaster = _mk(pl, Color(1.0, 0.98, 0.92), 1.0, true, 0.30)
 	m_plaster.metallic_specular = 0.08
@@ -167,7 +173,8 @@ func _materials() -> void:
 	m_cloth = _mk(TEX.cloth(), Color(0.58, 0.12, 0.10), 0.95, false, 3.0)
 	m_cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
 
-	m_street = _mk(sf, Color(0.92, 0.92, 0.90), 1.0, true, 0.34)
+	m_street = _mk(bl, Color(0.94, 0.94, 0.93), 1.0, true, 0.30)
+	m_street.normal_scale = 1.15
 	m_slop_a = _mk(pl, Color(1.02, 0.96, 0.86), 1.0, true, 0.40)
 	m_slop_b = _mk(pl, Color(0.92, 0.92, 0.94), 1.0, true, 0.40)
 	m_cold = _mk(sf, Color(0.82, 0.87, 0.94), 1.0, true, 0.30)
@@ -191,6 +198,16 @@ func _materials() -> void:
 	m_grass.roughness = 1.0
 	m_grass.cull_mode = BaseMaterial3D.CULL_DISABLED
 
+	# standing rainwater: dark, almost clear, a dielectric mirror at grazing
+	# angles. The sky reflection is what sells the reference's wet floor.
+	m_puddle = StandardMaterial3D.new()
+	m_puddle.albedo_color = Color(0.045, 0.058, 0.068, 0.72)
+	m_puddle.roughness = 0.035
+	m_puddle.metallic = 0.0
+	m_puddle.metallic_specular = 0.85
+	m_puddle.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m_puddle.cull_mode = BaseMaterial3D.CULL_DISABLED
+
 	m_water = StandardMaterial3D.new()
 	m_water.albedo_color = Color(0.055, 0.085, 0.075, 0.72)
 	m_water.roughness = 0.09
@@ -209,27 +226,29 @@ func _environment() -> void:
 		sky_panorama.filter = true
 	var sky := Sky.new()
 	sky.sky_material = sky_panorama
-	sky.radiance_size = Sky.RADIANCE_SIZE_128
+	# a finer radiance map on desktop gives the wet floor a readable sky
+	sky.radiance_size = (Sky.RADIANCE_SIZE_128 if OS.has_feature("mobile")
+		else Sky.RADIANCE_SIZE_256)
 	env.sky = sky
 
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.42, 0.47, 0.55)
-	env.ambient_light_energy = 3.00
+	env.ambient_light_color = Color(0.44, 0.52, 0.66)
+	env.ambient_light_energy = 2.35
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.0
 	env.tonemap_white = 5.2
 
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.360, 0.300, 0.235)
-	env.fog_light_energy = 0.9
-	env.fog_density = 0.0042
-	env.fog_sky_affect = 0.22
-	env.fog_aerial_perspective = 0.25
+	env.fog_light_color = Color(0.66, 0.74, 0.86)
+	env.fog_light_energy = 0.65
+	env.fog_density = 0.0007
+	env.fog_sky_affect = 0.10
+	env.fog_aerial_perspective = 0.12
 
 	env.glow_enabled = true
-	env.glow_intensity = 0.30
-	env.glow_bloom = 0.05
-	env.glow_hdr_threshold = 1.4
+	env.glow_intensity = 0.18
+	env.glow_bloom = 0.02
+	env.glow_hdr_threshold = 1.05
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 
 	env.adjustment_enabled = true
@@ -243,8 +262,8 @@ func _environment() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50.0, 60.0, 0.0)
-	sun.light_color = Color(1.0, 0.965, 0.915)
-	sun.light_energy = 4.85
+	sun.light_color = Color(1.0, 0.970, 0.930)
+	sun.light_energy = 5.30
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 130.0
 	sun.shadow_bias = 0.04
@@ -268,8 +287,8 @@ func _environment() -> void:
 	# from the west, so the east range's colonnade gets modelling light instead
 	# of reading as one flat shadowed wall
 	fill.rotation_degrees = Vector3(-30.0, -128.0, 0.0)
-	fill.light_color = Color(0.90, 0.83, 0.74)
-	fill.light_energy = 0.80
+	fill.light_color = Color(0.86, 0.86, 0.84)
+	fill.light_energy = 0.50
 	fill.shadow_enabled = false
 	fill_light = fill
 	add_child(fill)
@@ -979,6 +998,7 @@ func _street_furniture() -> void:
 func _props() -> void:
 	_street_furniture()
 	_floor_wear()
+	_puddles()
 	_wall_moss()
 
 	# drums by the gate, a cart, pots: the fort is inhabited, not a diagram
@@ -1048,6 +1068,59 @@ func _floor_wear() -> void:
 		_box(Vector3(rx2, s2 * 0.30, rz2), Vector3(s2, s2 * 0.62, s2 * 0.82),
 			m_prop, false, Vector3(_rng.randf_range(-14.0, 14.0), _rng.randf_range(0.0, 180.0),
 				_rng.randf_range(-14.0, 14.0)))
+
+
+func _puddles() -> void:
+	# The reference's courtyard is wet: broad shallow pools that hold a mirror
+	# of the blue sky. They are flat polygons a few millimetres thick, so they
+	# cost one draw and no collision.
+	_rng.seed = 3391
+	var spots: Array[Vector3] = [
+		Vector3(-9.0, 0.0, 2.0), Vector3(8.5, 0.0, -3.0), Vector3(-15.0, 0.0, -8.0),
+		Vector3(10.5, 0.0, -21.0), Vector3(-17.0, 0.0, -31.0), Vector3(6.0, 0.0, -45.0),
+		Vector3(-9.0, 0.0, -58.0), Vector3(23.0, 0.0, -71.0), Vector3(-29.0, 0.0, -84.0),
+		Vector3(4.5, 0.0, -96.0), Vector3(32.0, 0.0, -53.0), Vector3(-42.0, 0.0, -66.0),
+		Vector3(17.0, 0.0, -100.0), Vector3(-6.0, 0.0, -76.0),
+	]
+	for c in spots:
+		# keep off the processional axis, which is a raised paved strip
+		if absf(c.x) < 6.2:
+			c.x += 7.2 * (1.0 if c.x >= 0.0 else -1.0)
+		_puddle(Vector3(c.x, 0.042, c.z), _rng.randf_range(0.55, 1.65))
+
+
+func _puddle(c: Vector3, r: float) -> void:
+	var n: int = 14
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pts: Array[Vector3] = []
+	var phase: float = _rng.randf() * TAU
+	for i in range(n):
+		var a: float = TAU * float(i) / float(n)
+		var rr: float = r * (0.72 + 0.28 * sin(a * 3.0 + phase)
+			+ 0.16 * sin(a * 5.0 - phase * 0.7))
+		pts.append(c + Vector3(cos(a) * rr, 0.0, sin(a) * rr * _rng.randf_range(0.72, 1.0)))
+	for i in range(n):
+		var p0: Vector3 = pts[i]
+		var p1: Vector3 = pts[(i + 1) % n]
+		# one flat fan; the winding is chosen so it faces up
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(0.5, 0.5))
+		st.add_vertex(c)
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(0.0, 0.0))
+		st.add_vertex(p1)
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(1.0, 0.0))
+		st.add_vertex(p0)
+	var mesh: ArrayMesh = st.commit()
+	if mesh == null:
+		return
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = m_puddle
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 
 func _wall_moss() -> void:

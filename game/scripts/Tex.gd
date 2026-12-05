@@ -257,6 +257,19 @@ static func stone_wall() -> Dictionary:
 	return out
 
 
+static func blocks() -> Dictionary:
+	# The user's photograph of old basalt blocks, made tileable and turned into
+	# albedo + normal + roughness by tools/from_photo.py. This is the fort's
+	# stone: wall, floor and processional paving all share it.
+	if _cache.has("blocks"):
+		return _cache["blocks"] as Dictionary
+	var d: Dictionary = _disk("stone_blocks")
+	if not d.is_empty():
+		_cache["blocks"] = d
+		return d
+	return stone_wall()
+
+
 static func stone_floor() -> Dictionary:
 	if _cache.has("stone_floor"):
 		return _cache["stone_floor"] as Dictionary

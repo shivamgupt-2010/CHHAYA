@@ -42,9 +42,11 @@ half looks.
 
 ## Assets
 
-Everything is generated — no imported art. Regenerate from the repo root:
+Everything is procedural except the fort's stone, which is the user's own
+photograph (`tools/refs/stone_blocks.png`). Regenerate from the repo root:
 
 ```sh
+python3 tools/from_photo.py game/textures
 python3 tools/gen_textures.py game/textures
 python3 tools/gen_leafs.py game/textures
 SKY_ONLY=day python3 tools/gen_sky.py game/textures

@@ -49,6 +49,28 @@ then imported with mipmaps.
 - Street lamps: five-metre cast-iron lamps with a stepped base, fluted column,
   scroll brackets, glazed four-post lantern, pyramid cap and ball finial.
 
+## Day 4 — photographic stone, clearer sky (2026-12-05)
+
+- **The fort's stone is now a photograph.** The user supplied one image of
+  weathered basalt blocks (`tools/refs/stone_blocks.png`); `tools/from_photo.py`
+  makes it seamless, generates a separate **normal** map (unsharp height, deep
+  joints, chipped faces, grain) and a **roughness** map (worn faces smooth,
+  joints and moss matte, damp patches glossy), and writes
+  `stone_blocks_{albedo,normal,rough}.png`. Walls, floor and the processional
+  paving all use it through `Tex.blocks()`; the procedural stone remains the
+  fallback.
+- **Puddles.** Fourteen flat, irregular pools with a dielectric sky-reflecting
+  material sit in the courts, matching the wet floor of the reference. They cost
+  no collision and one draw each.
+- **Sky.** The panorama generator was rebuilt: smaller domain warp (the old 46
+  texels smeared every cloud), firmer cumulus edges with sub-texel erosion, a
+  thickness-based lighting model for white crowns and blue-grey shoulders, a
+  clean horizon fade, and a crisp sun disc drawn after the cloud deck with a
+  tight corona. Day sky is deeper blue with fair-weather cumulus.
+- **Atmosphere.** `wada_day` now runs 5.3 sun energy, sky-blue ambient, much
+  thinner fog, lower aerial perspective and a sun-tinted glow threshold, so the
+  court reads clear instead of milky.
+
 ## Story and scope
 
 - 8–15 hour dense first-person experience, "close to AAA" by craft rather than
